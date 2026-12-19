@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071b3a">
+<title>LISAN | لسان</title>
+<style>
+:root {
+  --navy:#071b3a;
+  --blue:#1769d2;
+  --gold:#f4c542;
+  --bg:#eef3fa;
+  --white:#fff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,Tahoma,sans-serif;
+  background:var(--bg);
+  color:var(--navy);
+}
+header{
+  background:linear-gradient(135deg,#06152f,#1769d2);
+  color:white;padding:25px 20px 35px;
+  border-radius:0 0 28px 28px;
+}
+.brand{font-size:27px;font-weight:bold}
+.brand span{color:var(--gold)}
+header p{opacity:.9;margin-bottom:0}
+main{padding:18px;max-width:650px;margin:auto}
+.welcome{
+  background:white;padding:20px;border-radius:20px;
+  margin-top:-12px;box-shadow:0 8px 25px #0b28501a;
+}
+h2{font-size:20px}
+.grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:12px;margin-top:18px;
+}
+.tile{
+  background:white;border-radius:18px;padding:20px 12px;
+  text-align:center;box-shadow:0 5px 16px #0b285012;
+  cursor:pointer;border:1px solid #e4eaf3;
+}
+.tile .emoji{font-size:30px}
+.tile strong{display:block;margin-top:10px}
+button{
+  border:0;border-radius:12px;padding:13px 18px;
+  background:var(--blue);color:white;font-weight:bold;
+  cursor:pointer;font-size:15px;
+}
+input,textarea,select{
+  width:100%;padding:14px;margin:8px 0 14px;
+  border:1px solid #ccd7e6;border-radius:12px;
+  font-size:15px;background:white;
+}
+textarea{min-height:110px;resize:vertical}
+.card{
+  background:white;padding:18px;border-radius:18px;
+  margin:14px 0;box-shadow:0 4px 14px #0b285010;
+}
+.hidden{display:none}
+nav{
+  position:fixed;bottom:0;left:0;right:0;
+  display:flex;justify-content:space-around;
+  background:white;padding:10px 3px;
+  box-shadow:0 -4px 18px #0b285015;
+}
+nav button{
+  background:transparent;color:#53647c;
+  padding:8px 5px;font-size:12px;
+}
+nav button.active{color:var(--blue)}
+nav span{display:block;font-size:20px;margin-bottom:4px}
+#content{padding-bottom:85px}
+.gold{color:#b88a00}
+.post{border-bottom:1px solid #e8edf4;padding:12px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">LISAN <span>لسان</span></div>
+  <p>Your Language, Your World</p>
+  <p>لغتك جسر تواصلك مع العالم</p>
+</header>
+
+<main id="content">
+  <section id="home">
+    <div class="welcome">
+      <h2>مرحباً بك في عالم لسان 🌍</h2>
+      <p>تعلّم اللغات، تواصل مع العالم، واكتشف ثقافات جديدة.</p>
+      <button onclick="showPage('translate')">ابدأ الترجمة</button>
+    </div>
+
+    <h2>اكتشف LISAN</h2>
+    <div class="grid">
+      <div class="tile" onclick="showPage('translate')">
+        <div class="emoji">🌐</div><strong>الترجمة</strong>
+        <small>ترجم وتواصل</small>
+      </div>
+      <div class="tile" onclick="showPage('live')">
+        <div class="emoji">🎙️</div><strong>LISAN Live</strong>
+        <small>المترجم الصوتي</small>
+      </div>
+      <div class="tile" onclick="showPage('academy')">
+        <div class="emoji">🎓</div><strong>الأكاديمية</strong>
+        <small>تعلّم لغة جديدة</small>
+      </div>
+      <div class="tile" onclick="showPage('social')">
+        <div class="emoji">👥</div><strong>المجتمع</strong>
+        <small>تواصل مع الآخرين</small>
+      </div>
+    </div>
+  </section>
+
+  <section id="translate" class="hidden">
+    <h2>🌐 الترجمة</h2>
+    <div class="card">
+      <label>من اللغة</label>
+      <select id="source">
+        <option value="ar">العربية</option>
+        <option value="en">الإنجليزية</option>
+        <option value="fr">الفرنسية</option>
+        <option value="es">الإسبانية</option>
+        <option value="tr">التركية</option>
+      </select>
+      <label>إلى اللغة</label>
+      <select id="target">
+        <option value="en">الإنجليزية</option>
+        <option value="ar">العربية</option>
+        <option value="fr">الفرنسية</option>
+        <option value="es">الإسبانية</option>
+        <option value="tr">التركية</option>
+      </select>
+      <textarea id="word" placeholder="اكتب النص هنا..."></textarea>
+      <button onclick="translateDemo()">ترجم</button>
+      <div id="translation"></div>
+    </div>
+    <p class="gold">الترجمة الحالية تجريبية وليست متصلة بمحرك ترجمة حقيقي.</p>
+  </section>
+
+  <section id="live" class="hidden">
+    <h2>🎙️ LISAN Live</h2>
+    <div class="card">
+      <h3>تحدث ودع لسان يساعدك على التواصل</h3>
+      <p>هذه نسخة تجريبية لواجهة المحادثة الصوتية.</p>
+      <button onclick="listen()">🎤 ابدأ التحدث</button>
+      <p id="heard">سيظهر النص الذي يتعرف عليه المتصفح هنا.</p>
+      <p class="gold">اكتشاف اللغات والترجمة الصوتية التلقائية الكاملة ستحتاج إلى ربط خدمات صوت وترجمة حقيقية.</p>
+    </div>
+  </section>
+
+  <section id="academy" class="hidden">
+    <h2>🎓 أكاديمية LISAN</h2>
+    <div class="card">
+      <h3>تعلم الإنجليزية</h3>
+      <p>اختر مستواك وابدأ رحلتك.</p>
+      <div class="post">A1 – مبتدئ</div>
+      <div class="post">A2 – مبتدئ متقدم</div>
+      <div class="post">B1 – متوسط</div>
+      <div class="post">B2 – فوق المتوسط</div>
+      <div class="post">C1 – متقدم</div>
+      <div class="post">C2 – إتقان</div>
+      <button onclick="alert('سيتم تجهيز الدروس والاختبارات في المرحلة التالية.')">ابدأ التعلم</button>
+    </div>
+  </section>
+
+  <section id="social" class="hidden">
+    <h2>👥 مجتمع LISAN</h2>
+    <div class="card">
+      <textarea id="postText" placeholder="شارك فكرة أو تجربة مع العالم..."></textarea>
+      <button onclick="publish()">نشر المشاركة</button>
+    </div>
+    <div class="card">
+      <h3>المنشورات</h3>
+      <div id="posts"></div>
+    </div>
+    <p class="gold">المنشورات في هذه النسخة محفوظة على هذا الجهاز فقط.</p>
+  </section>
+
+  <section id="profile" class="hidden">
+    <h2>👤 ملفي الشخصي</h2>
+    <div class="card">
+      <label>اسم المستخدم</label>
+      <input id="username" placeholder="اكتب اسمك">
+      <label>بلدك</label>
+      <input id="country" placeholder="بلد الإقامة">
+      <label>لغتك الأم</label>
+      <input id="native" placeholder="مثلاً العربية">
+      <label>اللغة التي تتعلمها</label>
+      <input id="learning" placeholder="مثلاً الإنجليزية">
+      <button onclick="saveProfile()">حفظ البيانات</button>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="active" onclick="showPage('home',this)"><span>🏠</span>الرئيسية</button>
+  <button onclick="showPage('translate',this)"><span>🌐</span>ترجمة</button>
+  <button onclick="showPage('academy',this)"><span>🎓</span>تعلم</button>
+  <button onclick="showPage('social',this)"><span>👥</span>المجتمع</button>
+  <button onclick="showPage('profile',this)"><span>👤</span>حسابي</button>
+</nav>
+
+<script>
+function showPage(id,btn){
+  document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  else document.querySelectorAll('nav button')[0].classList.add('active');
+}
+function translateDemo(){
+  document.getElementById('translation').innerHTML=
+  '<p>تم استلام النص. سيتم ربط محرك الترجمة الحقيقي لاحقاً.</p>';
+}
+function publish(){
+  const input=document.getElementById('postText');
+  const value=input.value.trim();
+  if(!value)return;
+  let posts=JSON.parse(localStorage.getItem('lisan_posts')||'[]');
+  posts.unshift(value);
+  localStorage.setItem('lisan_posts',JSON.stringify(posts));
+  input.value='';
+  renderPosts();
+}
+function renderPosts(){
+  const posts=JSON.parse(localStorage.getItem('lisan_posts')||'[]');
+  document.getElementById('posts').innerHTML=posts.map(p=>
+    '<div class="post"></div>').join('');
+  document.querySelectorAll('#posts .post').forEach((el,i)=>{
+    el.textContent=posts[i];
+  });
+}
+function saveProfile(){
+  const data={
+    username:document.getElementById('username').value,
+    country:document.getElementById('country').value,
+    native:document.getElementById('native').value,
+    learning:document.getElementById('learning').value
+  };
+  localStorage.setItem('lisan_profile',JSON.stringify(data));
+  alert('تم حفظ البيانات على هذا الجهاز.');
+}
+function listen(){
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    document.getElementById('heard').textContent='المتصفح لا يدعم التعرف الصوتي. جرّب متصفحاً يدعمه.';
+    return;
+  }
+  const recognition=new SpeechRecognition();
+  recognition.lang='ar';
+  recognition.onresult=e=>{
+    document.getElementById('heard').textContent=e.results[0][0].transcript;
+  };
+  recognition.onerror=()=>document.getElementById('heard').textContent='تعذر التعرف على الصوت.';
+  recognition.start();
+}
+renderPosts();
+</script>
+</body>
+</html>
