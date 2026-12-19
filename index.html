@@ -261,5 +261,20 @@ function listen(){
 }
 renderPosts();
 </script>
+  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const LISAN_SUPABASE_URL = "ضع_هنا_Project_URL";
+const LISAN_SUPABASE_KEY = "ضع_هنا_Publishable_Key";
+
+const lisanDB = window.supabase.createClient(
+  LISAN_SUPABASE_URL,
+  LISAN_SUPABASE_KEY
+);
+
+console.log("LISAN Supabase is ready");
+</script>
+
 </body>
 </html>
