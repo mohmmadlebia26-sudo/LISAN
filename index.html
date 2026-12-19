@@ -250,15 +250,41 @@ function renderPosts(){
     el.textContent=posts[i];
   });
 }
-function saveProfile(){
-  const data={
-    username:document.getElementById('username').value,
-    country:document.getElementById('country').value,
-    native:document.getElementById('native').value,
-    learning:document.getElementById('learning').value
-  };
-  localStorage.setItem('lisan_profile',JSON.stringify(data));
-  alert('تم حفظ البيانات على هذا الجهاز.');
+function saveProfile(){async function saveProfile() {
+  const username = document.getElementById('username').value.trim();
+  const country = document.getElementById('country').value.trim();
+  const native = document.getElementById('native').value.trim();
+  const learning = document.getElementById('learning').value.trim();
+
+  if (!username) {
+    alert('يرجى إدخال اسم المستخدم.');
+    return;
+  }
+
+  const { data: { user }, error: userError } =
+    await lisanDB.auth.getUser();
+
+  if (userError || !user) {
+    alert('يرجى تسجيل الدخول أولاً.');
+    return;
+  }
+
+  const { error } = await lisanDB
+    .from('profiles')
+    .upsert({
+      id: user.id,
+      username: username,
+      country: country,
+      native_language: native,
+      learning_language: learning
+    }, { onConflict: 'id' });
+
+  if (error) {
+    alert('تعذر حفظ البيانات: ' + error.message);
+    return;
+  }
+
+  alert('تم حفظ ملفك الشخصي بنجاح في LISAN!');
 }
 function listen(){
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
