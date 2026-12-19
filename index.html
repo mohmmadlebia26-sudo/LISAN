@@ -291,5 +291,48 @@ const lisanDB = window.supabase.createClient(
 console.log("LISAN Supabase is ready");
 </script>
 
+
+<script>
+async function registerLisan() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const message = document.getElementById("authMessage");
+
+  if (!email || password.length < 6) {
+    message.textContent = "أدخل بريداً إلكترونياً وكلمة مرور من 6 أحرف على الأقل.";
+    return;
+  }
+
+  const { data, error } = await lisanDB.auth.signUp({
+    email: email,
+    password: password
+  });
+
+  message.textContent = error
+    ? "تعذر إنشاء الحساب: " + error.message
+    : "تم إنشاء الحساب. تحقق من بريدك الإلكتروني إذا طُلب منك ذلك.";
+}
+
+async function loginLisan() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const message = document.getElementById("authMessage");
+
+  const { data, error } = await lisanDB.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  message.textContent = error
+    ? "تعذر تسجيل الدخول: " + error.message
+    : "مرحباً بك في LISAN!";
+}
+
+async function logoutLisan() {
+  const { error } = await lisanDB.auth.signOut();
+  document.getElementById("authMessage").textContent =
+    error ? error.message : "تم تسجيل الخروج.";
+}
+</script>
 </body>
 </html>
