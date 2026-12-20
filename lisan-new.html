@@ -328,7 +328,55 @@ async function loadProfile(){
     document.getElementById("avatarPreview").src=data.avatar_url;
   }
 }
+async function publishPost(){
+  if(!currentUser)return;
 
+  const content=document.getElementById("postContent").value.trim();
+  const file=document.getElementById("postImage").files[0];
+  const msg=document.getElementById("postMessage");
+
+  if(!content && !file){
+    msg.textContent="اكتب منشوراً أو اختر صورة.";
+    return;
+  }
+
+  msg.textContent="جارٍ نشر المنشور...";
+
+  let imageUrl=null;
+
+  if(file){
+    const path=currentUser.id+"/posts/"+Date.now()+"."+file.name.split(".").pop().toLowerCase();
+
+    const {error:uploadError}=await lisanDB.storage
+      .from("lisan-avatars")
+      .upload(path,file);
+
+    if(uploadError){
+      msg.textContent="تعذر رفع الصورة: "+uploadError.message;
+      return;
+    }
+
+    imageUrl=lisanDB.storage
+      .from("lisan-avatars")
+      .getPublicUrl(path).data.publicUrl;
+  }
+
+  const {error}=await lisanDB.from("posts").insert({
+    user_id:currentUser.id,
+    body:content,
+    image_url:imageUrl
+  });
+
+  if(error){
+    msg.textContent="تعذر نشر المنشور: "+error.message;
+    return;
+  }
+
+  document.getElementById("postContent").value="";
+  document.getElementById("postImage").value="";
+  msg.textContent="تم نشر منشورك بنجاح!";
+  loadPosts();
+}
 async function saveProfile(){
   if(!currentUser)return;
 
