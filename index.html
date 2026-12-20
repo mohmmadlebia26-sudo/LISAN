@@ -430,5 +430,155 @@ function updateAuthUI(session) {
 }
 
 
-</script></body>
+</script>
+<!-- LISAN SOCIAL APP -->
+<style>
+#lisanSocial {
+  direction: rtl;
+  font-family: Arial, sans-serif;
+  color: #10213d;
+}
+#lisanSocial .social-header {
+  background: #071b3a;
+  color: white;
+  padding: 18px;
+  border-radius: 14px;
+}
+#lisanSocial .social-nav {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 15px 0;
+}
+#lisanSocial button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 13px;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+}
+#lisanSocial .social-page {
+  display: none;
+  background: white;
+  padding: 15px;
+  border-radius: 13px;
+  margin-bottom: 15px;
+  border: 1px solid #dce5f2;
+}
+#lisanSocial .social-page.active { display: block; }
+#lisanSocial input,
+#lisanSocial textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 7px 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+}
+#lisanSocial .post {
+  background: #f1f5fb;
+  padding: 13px;
+  margin: 12px 0;
+  border-radius: 10px;
+}
+</style>
+
+<div id="lisanSocial" style="display:none">
+
+  <div class="social-header">
+    <h2 style="margin:0;color:white">🌍 LISAN</h2>
+    <p>Your Language, Your World</p>
+  </div>
+
+  <div class="social-nav">
+    <button onclick="showLisanPage('home')">الرئيسية</button>
+    <button onclick="showLisanPage('friends')">الأصدقاء</button>
+    <button onclick="showLisanPage('messages')">الرسائل</button>
+    <button onclick="showLisanPage('notifications')">الإشعارات</button>
+    <button onclick="showLisanPage('myProfile')">ملفي الشخصي</button>
+  </div>
+
+  <section id="home" class="social-page active">
+    <h3>🏠 الصفحة الرئيسية</h3>
+    <textarea id="newPost" placeholder="ماذا تريد أن تشارك اليوم؟"></textarea>
+    <button onclick="publishLisanPost()">نشر</button>
+    <div id="postsList"></div>
+  </section>
+
+  <section id="friends" class="social-page">
+    <h3>👥 الأصدقاء</h3>
+    <input id="friendSearch" placeholder="ابحث عن أصدقاء">
+    <button onclick="searchLisanFriends()">بحث</button>
+    <div id="friendResults"></div>
+  </section>
+
+  <section id="messages" class="social-page">
+    <h3>💬 الرسائل والدردشة</h3>
+    <p>هنا ستكون قائمة المحادثات الخاصة بك.</p>
+    <div id="chatList"></div>
+  </section>
+
+  <section id="notifications" class="social-page">
+    <h3>🔔 الإشعارات</h3>
+    <div id="notificationList">
+      لا توجد إشعارات حالياً.
+    </div>
+  </section>
+
+  <section id="myProfile" class="social-page">
+    <h3>👤 ملفي الشخصي</h3>
+    <div style="text-align:center">
+      <div style="font-size:65px">👤</div>
+      <h3 id="socialUsername">عضو LISAN</h3>
+      <p id="socialCountry">بلدي</p>
+      <p id="socialLanguages">لغاتي</p>
+    </div>
+    <h4>منشوراتي</h4>
+    <div id="myPostsList"></div>
+  </section>
+
+</div>
+
+<script>
+function showLisanPage(pageId) {
+  document.querySelectorAll(
+    '#lisanSocial .social-page'
+  ).forEach(page => page.classList.remove('active'));
+
+  const selected = document.getElementById(pageId);
+  if (selected) selected.classList.add('active');
+}
+
+function publishLisanPost() {
+  const input = document.getElementById('newPost');
+  const text = input.value.trim();
+
+  if (!text) {
+    alert('اكتب شيئاً قبل النشر.');
+    return;
+  }
+
+  const post = document.createElement('div');
+  post.className = 'post';
+  post.textContent = text;
+
+  document.getElementById('postsList').prepend(post);
+  document.getElementById('myPostsList').prepend(
+    post.cloneNode(true)
+  );
+  input.value = '';
+}
+
+function searchLisanFriends() {
+  const query = document.getElementById('friendSearch').value.trim();
+  document.getElementById('friendResults').textContent =
+    query ? 'سيتم ربط البحث بقاعدة بيانات الأعضاء في الخطوة التالية.' :
+    'اكتب اسم الشخص الذي تبحث عنه.';
+}
+</script>
+<!-- END LISAN SOCIAL APP -->
+</body>
 </html>
