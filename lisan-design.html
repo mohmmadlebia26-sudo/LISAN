@@ -161,14 +161,49 @@ footer{text-align:center;padding:25px;color:#71809a;font-size:12px}
       <p id="userEmail" class="muted"></p>
     </div>
 
-    <nav class="tabs">
-      <button onclick="showPage('home')">الرئيسية</button>
-      <button onclick="showPage('profile')">ملفي الشخصي</button>
-      <button onclick="showPage('friends')">الأصدقاء</button>
-      <button onclick="showPage('messages')">الرسائل</button>
-      <button onclick="showPage('notifications')">الإشعارات</button>
-      <button onclick="showPage('academy')">الأكاديمية</button>
-    </nav>
+    <nav class="tabs bottom-nav">
+
+  <button onclick="showPage('home')">
+    <span>🏠</span>
+    <small>الرئيسية</small>
+  </button>
+
+  <button onclick="showPage('friends')">
+    <span>👥</span>
+    <small>الأصدقاء</small>
+  </button>
+
+  <button onclick="showPage('messages')">
+    <span>💬</span>
+    <small>الرسائل</small>
+  </button>
+
+  <button onclick="showPage('profile')">
+    <span>👤</span>
+    <small>حسابي</small>
+  </button>
+
+  <button onclick="showPage('notifications')">
+    <span>🔔</span>
+    <small>الإشعارات</small>
+  </button>
+
+  <button onclick="showPage('academy')">
+    <span>🎓</span>
+    <small>الأكاديمية</small>
+  </button>
+
+  <button onclick="alert('LISAN Live قريباً')">
+    <span>🌍</span>
+    <small>الترجمة</small>
+  </button>
+
+  <button onclick="alert('LISAN Maps قريباً')">
+    <span>🗺️</span>
+    <small>الخرائط</small>
+  </button>
+
+</nav>
 
     <section id="homePage" class="page card"><!-- LISAN LIVE -->
 <div class="card" style="border:2px solid #3157D5">
