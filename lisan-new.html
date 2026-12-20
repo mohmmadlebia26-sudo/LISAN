@@ -433,54 +433,60 @@ async function publishPost(){
     date.textContent=new Date(post.created_at).toLocaleString();
     card.appendChild(date);
 
-       const likesArea=document.createElement("div");
+const likesArea=document.createElement("div");
 likesArea.style.marginTop="12px";
 
 const likeButton=document.createElement("button");
 
-const {data:likes}=await lisanDB
+const {data:likes,error:likesError}=await lisanDB
   .from("post_likes")
   .select("user_id")
   .eq("post_id",post.id);
 
-const liked=likes?.some(item=>item.user_id===currentUser.id);
+if(likesError){
+  console.log(likesError.message);
+}
 
-likeButton.textContent=(liked?"❤️ ":"🤍 ")+(likes?.length||0)+" إعجاب";
+let liked=likes?.some(item=>item.user_id===currentUser.id)||false;
+let count=likes?.length||0;
+
+const updateLikeButton=()=>{
+  likeButton.textContent=(liked?"❤️ ":"🤍 ")+count+" إعجاب";
+};
+
+updateLikeButton();
 
 likeButton.onclick=async()=>{
+  likeButton.disabled=true;
+
   if(liked){
-    await lisanDB.from("post_likes")
+    const {error}=await lisanDB.from("post_likes")
       .delete()
       .eq("post_id",post.id)
       .eq("user_id",currentUser.id);
+
+    if(!error){
+      liked=false;
+      count--;
+    }
   }else{
-    await lisanDB.from("post_likes")
+    const {error}=await lisanDB.from("post_likes")
       .insert({post_id:post.id,user_id:currentUser.id});
+
+    if(!error){
+      liked=true;
+      count++;
+    }
   }
 
-  const newLiked=!liked;
-const count=likesArea.querySelector("button");
-
-count.textContent=(newLiked?"❤️ ":"🤍 ")+
-((likes?.length||0)+(newLiked?1:-1))+" إعجاب";
-
-count.onclick=null;
-count.onclick=async()=>{
-  if(newLiked){
-    await lisanDB.from("post_likes")
-      .delete()
-      .eq("post_id",post.id)
-      .eq("user_id",currentUser.id);
-  }else{
-    await lisanDB.from("post_likes")
-      .insert({post_id:post.id,user_id:currentUser.id});
-  }
-  loadPosts();
-};
+  updateLikeButton();
+  likeButton.disabled=false;
 };
 
 likesArea.appendChild(likeButton);
-card.appendChild(likesArea); list.appendChild(card);
+card.appendChild(likesArea);
+
+   list.appendChild(card);
   }
 }
 
