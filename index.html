@@ -401,7 +401,12 @@ async function loadProfile() {
 }
 
 lisanDB.auth.onAuthStateChange((event, session) => {
-  if (session) loadProfile();
+  updateAuthUI(session);
+
+  if (session) {
+    loadProfile();
+  }
+});
 });
 </script><script>
 function updateAuthUI(session) {
