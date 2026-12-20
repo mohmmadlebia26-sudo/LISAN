@@ -1,0 +1,636 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LISAN - لسان</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --blue:#1746a2;
+  --navy:#101d3a;
+  --gold:#f2bd43;
+  --bg:#f3f6fc;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#18233b}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:white}
+.logo span{color:var(--gold)}
+header small{display:block;font-size:11px;color:#d9e3fa;margin-top:4px}
+button{border:0;border-radius:10px;padding:12px 18px;background:var(--blue);color:white;font-weight:bold;cursor:pointer}
+button.gold{background:var(--gold);color:var(--navy)}
+button.dark{background:var(--navy)}
+button.light{background:#e8eefb;color:var(--blue)}
+input,textarea,select{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #dce3f0;border-radius:10px;font-size:15px;background:white}
+textarea{min-height:90px}
+main{max-width:1100px;margin:25px auto;padding:0 14px}
+.card{background:white;border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 3px 15px #172b4d0c}
+h2{color:var(--navy);margin-top:0}
+.muted{color:#71809a;font-size:13px}
+.auth{max-width:440px;margin:35px auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{flex:1;min-width:90px}
+.hidden{display:none!important}
+.profile-head{background:linear-gradient(120deg,var(--navy),var(--blue));color:white;border-radius:16px;padding:25px;margin-bottom:18px}
+.profile-head h2{color:white}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+footer{text-align:center;padding:25px;color:#71809a;font-size:12px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}header{padding:15px}main{margin-top:15px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">LISAN <span>لسان</span></div>
+    <small>Your Language, Your World</small>
+  </div>
+  <button id="logoutBtn" class="gold hidden" onclick="logout()">خروج</button>
+</header>
+
+<main>
+  <section id="authSection" class="auth card">
+    <h2>مرحباً بك في LISAN</h2>
+    <p class="muted">لغتك جسر تواصلك مع العالم</p>
+
+    <div class="tabs">
+      <button onclick="showAuth('login')">تسجيل الدخول</button>
+      <button class="light" onclick="showAuth('signup')">إنشاء حساب</button>
+    </div>
+
+    <div id="loginForm">
+      <label>البريد الإلكتروني</label>
+      <input id="loginEmail" type="email" placeholder="البريد الإلكتروني">
+      <label>كلمة المرور</label>
+      <input id="loginPassword" type="password" placeholder="كلمة المرور">
+      <button style="width:100%" onclick="login()">دخول</button>
+    </div>
+
+    <div id="signupForm" class="hidden">
+      <label>البريد الإلكتروني</label>
+      <input id="signupEmail" type="email" placeholder="البريد الإلكتروني">
+      <label>كلمة المرور</label>
+      <input id="signupPassword" type="password" placeholder="كلمة المرور">
+      <button class="gold" style="width:100%" onclick="signup()">إنشاء الحساب</button>
+    </div>
+    <p id="authMessage" class="muted"></p>
+  </section>
+
+  <section id="appSection" class="hidden">
+    <div class="profile-head">
+      <h2>أهلاً بك في عالم LISAN 🌍</h2>
+      <p>تواصل، تعلّم، واكتشف العالم بلغاته.</p>
+      <p id="userEmail" class="muted"></p>
+    </div>
+
+    <nav class="tabs">
+      <button onclick="showPage('home')">الرئيسية</button>
+      <button onclick="showPage('profile')">ملفي الشخصي</button>
+      <button onclick="showPage('friends')">الأصدقاء</button>
+      <button onclick="showPage('messages')">الرسائل</button>
+      <button onclick="showPage('notifications')">الإشعارات</button>
+      <button onclick="showPage('academy')">الأكاديمية</button>
+    </nav>
+
+    <section id="homePage" class="page card"><div class="card">
+  <h2>ماذا تريد أن تشارك؟</h2>
+
+  <textarea id="postContent"
+    placeholder="اكتب منشورك هنا..."></textarea>
+
+  <label for="postImage"
+    class="light"
+    style="display:inline-block;padding:12px;cursor:pointer;border-radius:10px">
+    📷 إضافة صورة
+  </label>
+
+  <input type="file" id="postImage"
+    accept="image/*" style="display:none">
+
+  <button onclick="publishPost()">نشر المنشور</button>
+
+  <p id="postMessage" class="muted"></p>
+</div>
+
+<div id="postsList"></div>
+      <h2>الصفحة الرئيسية</h2>
+      <p>مرحباً بك في مجتمع LISAN العالمي.</p>
+      <p class="muted">ستظهر هنا منشورات الأصدقاء والمجتمع بعد تجهيز نظام المنشورات وقاعدة بياناته.</p>
+    </section>
+
+    <section id="profilePage" class="page card hidden">
+      <h2>ملفي الشخصي</h2>
+
+<div style="text-align:center;margin:20px 0">
+  <div style="position:relative;display:inline-block">
+    <img id="avatarPreview"
+         src="https://placehold.co/130x130?text=LISAN"
+         style="width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid #f2bd43">
+
+    <label for="avatarFile"
+      style="position:absolute;bottom:5px;right:0;
+      width:38px;height:38px;border-radius:50%;
+      background:#f2bd43;color:#101d3a;
+      border:3px solid white;font-size:26px;
+      font-weight:bold;display:flex;
+      align-items:center;justify-content:center;
+      cursor:pointer">+</label>
+  </div>
+
+  <input type="file" id="avatarFile"
+         accept="image/*"
+         style="display:none"
+         onchange="uploadAvatar()">
+
+  <p id="avatarMessage" class="muted"></p>
+</div>
+  <img id="avatarPreview"
+       src="https://placehold.co/130x130?text=LISAN"
+       style="width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid #f2bd43">
+
+  <p>
+    <input type="file" id="avatarFile" accept="image/*">
+  </p>
+
+  <button onclick="uploadAvatar()">تغيير الصورة الشخصية</button>
+  <p id="avatarMessage" class="muted"></p>
+</div>
+      <label>الاسم واسم المستخدم</label>
+      <input id="username" placeholder="اكتب اسمك">
+      <label>البلد</label>
+      <input id="country" placeholder="بلدك">
+      <div class="grid">
+        <div>
+          <label>لغتي الأم</label>
+          <select id="native">
+  <option value="">اختر لغتك الأم</option>
+  <option>العربية</option>
+  <option>English - الإنجليزية</option>
+  <option>Français - الفرنسية</option>
+  <option>Español - الإسبانية</option>
+  <option>Deutsch - الألمانية</option>
+  <option>中文 - الصينية</option>
+  <option>हिन्दी - الهندية</option>
+  <option>Português - البرتغالية</option>
+  <option>Русский - الروسية</option>
+  <option>日本語 - اليابانية</option>
+  <option>한국어 - الكورية</option>
+  <option>Türkçe - التركية</option>
+  <option>Italiano - الإيطالية</option>
+  <option>বাংলা - البنغالية</option>
+  <option>اردو - الأوردية</option>
+  <option>فارسی - الفارسية</option>
+  <option>Swahili - السواحيلية</option>
+</select>
+        </div>
+        <div>
+          <label>اللغة التي أتعلمها</label>
+          <select id="learning">
+  <option value="">اختر اللغة التي تريد تعلمها</option>
+  <option>العربية</option>
+  <option>English - الإنجليزية</option>
+  <option>Français - الفرنسية</option>
+  <option>Español - الإسبانية</option>
+  <option>Deutsch - الألمانية</option>
+  <option>中文 - الصينية</option>
+  <option>हिन्दी - الهندية</option>
+  <option>Português - البرتغالية</option>
+  <option>Русский - الروسية</option>
+  <option>日本語 - اليابانية</option>
+  <option>한국어 - الكورية</option>
+  <option>Türkçe - التركية</option>
+  <option>Italiano - الإيطالية</option>
+  <option>বাংলা - البنغالية</option>
+  <option>اردو - الأوردية</option>
+  <option>فارسی - الفارسية</option>
+  <option>Swahili - السواحيلية</option>
+</select>
+        </div>
+      </div>
+      <label>نبذة عني</label>
+      <textarea id="bio" placeholder="اكتب نبذة قصيرة عن نفسك"></textarea>
+      <button onclick="saveProfile()">حفظ الملف الشخصي</button>
+      <p id="profileMessage" class="muted"></p>
+    </section>
+
+    <section id="friendsPage" class="page card hidden">
+      <h2>الأصدقاء</h2>
+      <p class="muted">مساحة البحث عن الأصدقاء وإدارة طلبات الصداقة ستُفعّل في المرحلة التالية.</p>
+    </section>
+
+    <section id="messagesPage" class="page card hidden">
+      <h2>الرسائل</h2>
+      <p class="muted">سنجهز المحادثات الخاصة والترجمة في مرحلة الرسائل.</p>
+    </section>
+
+    <section id="notificationsPage" class="page card hidden">
+      <h2>الإشعارات</h2>
+      <p class="muted">ستظهر هنا إشعارات التفاعل وطلبات الصداقة والرسائل.</p>
+    </section>
+
+    <section id="academyPage" class="page card hidden">
+      <h2>أكاديمية LISAN</h2>
+      <p class="muted">مساحة تعلم اللغات والمستويات والدروس والاختبارات.</p>
+    </section>
+  </section>
+</main>
+
+<footer>LISAN © Your Language, Your World</footer>
+
+<script>
+const SUPABASE_URL = "https://ivpjgipffjpvruzpwasa.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0l6z5D4hCNe9dglkWSsYOw_Oacyb6yl";
+
+const lisanDB = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let currentUser = null;
+
+function showAuth(mode){
+  document.getElementById("loginForm").classList.toggle("hidden",mode!=="login");
+  document.getElementById("signupForm").classList.toggle("hidden",mode!=="signup");
+  document.getElementById("authMessage").textContent="";
+}
+
+function message(text){
+  document.getElementById("authMessage").textContent=text;
+}
+
+async function signup(){
+  const email=document.getElementById("signupEmail").value.trim();
+  const password=document.getElementById("signupPassword").value;
+  if(!email||!password){message("أدخل البريد وكلمة المرور.");return}
+  const {error}=await lisanDB.auth.signUp({email,password});
+  if(error){message(error.message);return}
+  message("تم إرسال طلب إنشاء الحساب. اتبع تعليمات التأكيد إن ظهرت.");
+}
+
+async function login(){
+  const email=document.getElementById("loginEmail").value.trim();
+  const password=document.getElementById("loginPassword").value;
+  if(!email||!password){message("أدخل البريد وكلمة المرور.");return}
+  const {data,error}=await lisanDB.auth.signInWithPassword({email,password});
+  if(error){message(error.message);return}
+  await updateApp(data.session);
+}
+
+async function logout(){
+  const {error}=await lisanDB.auth.signOut();
+  if(error){alert(error.message);return}
+  currentUser=null;
+  updateApp(null);
+}
+
+function updateApp(session){
+  currentUser=session?.user||null;
+  document.getElementById("authSection").classList.toggle("hidden",!!currentUser);
+  document.getElementById("appSection").classList.toggle("hidden",!currentUser);
+  document.getElementById("logoutBtn").classList.toggle("hidden",!currentUser);
+  if(currentUser){
+    document.getElementById("userEmail").textContent=currentUser.email||"";
+    showPage("home");
+    loadProfile();
+  loadPosts();}
+}
+
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+  document.getElementById(name+"Page").classList.remove("hidden");
+}
+
+async function loadProfile(){
+  if(!currentUser)return;
+
+  const {data,error}=await lisanDB
+    .from("profiles")
+    .select("*")
+    .eq("id",currentUser.id)
+    .maybeSingle();
+
+  if(error){
+    console.log(error.message);
+    return;
+  }
+
+  if(!data)return;
+
+  document.getElementById("username").value=data.username||"";
+  document.getElementById("country").value=data.country||"";
+  document.getElementById("native").value=data.native||"";
+  document.getElementById("learning").value=data.learning||"";
+  document.getElementById("bio").value=data.bio||"";
+
+  if(data.avatar_url){
+    document.getElementById("avatarPreview").src=data.avatar_url;
+  }
+}
+async function publishPost(){
+  if(!currentUser)return;
+
+  const content=document.getElementById("postContent").value.trim();
+  const file=document.getElementById("postImage").files[0];
+  const msg=document.getElementById("postMessage");
+
+  if(!content && !file){
+    msg.textContent="اكتب منشوراً أو اختر صورة.";
+    return;
+  }
+
+  msg.textContent="جارٍ نشر المنشور...";
+
+  let imageUrl=null;
+
+  if(file){
+    const path=currentUser.id+"/posts/"+Date.now()+"."+file.name.split(".").pop().toLowerCase();
+
+    const {error:uploadError}=await lisanDB.storage
+      .from("lisan-avatars")
+      .upload(path,file);
+
+    if(uploadError){
+      msg.textContent="تعذر رفع الصورة: "+uploadError.message;
+      return;
+    }
+
+    imageUrl=lisanDB.storage
+      .from("lisan-avatars")
+      .getPublicUrl(path).data.publicUrl;
+  }
+
+  const {error}=await lisanDB.from("posts").insert({
+    user_id:currentUser.id,
+    body:content,
+    image_url:imageUrl
+  });
+
+  if(error){
+    msg.textContent="تعذر نشر المنشور: "+error.message;
+    return;
+  }
+
+  document.getElementById("postContent").value="";
+  document.getElementById("postImage").value="";
+  msg.textContent="تم نشر منشورك بنجاح!";
+  loadPosts();
+}async function loadPosts(){
+  const list=document.getElementById("postsList");
+  list.textContent="جارٍ تحميل المنشورات...";
+
+  const {data:posts,error}=await lisanDB
+    .from("posts")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    list.textContent=error.message;
+    return;
+  }
+
+  list.innerHTML="";
+
+  for(const post of posts){
+
+    const {data:profile}=await lisanDB
+      .from("profiles")
+      .select("username,avatar_url")
+      .eq("id",post.user_id)
+      .maybeSingle();
+
+    const card=document.createElement("div");
+    card.className="card";
+
+    const header=document.createElement("div");
+    header.style.cssText="display:flex;align-items:center;gap:12px;margin-bottom:12px";
+
+    const avatar=document.createElement("img");
+    avatar.src=profile?.avatar_url||"https://placehold.co/50x50?text=L";
+    avatar.style.cssText="width:50px;height:50px;border-radius:50%;object-fit:cover";
+
+    const name=document.createElement("strong");
+    name.textContent=profile?.username||"عضو LISAN";
+
+    header.appendChild(avatar);
+    header.appendChild(name);
+    card.appendChild(header);
+
+    const content=document.createElement("p");
+    content.textContent=post.body||"";
+    card.appendChild(content);
+
+    if(post.image_url){
+      const img=document.createElement("img");
+      img.src=post.image_url;
+      img.style.cssText="width:100%;max-height:400px;object-fit:contain;border-radius:12px";
+      card.appendChild(img);
+    }
+
+    const date=document.createElement("small");
+    date.className="muted";
+    date.textContent=new Date(post.created_at).toLocaleString();
+    card.appendChild(date);
+
+const likesArea=document.createElement("div");
+likesArea.style.marginTop="12px";
+
+const likeButton=document.createElement("button");
+
+const {data:likes,error:likesError}=await lisanDB
+  .from("post_likes")
+  .select("user_id")
+  .eq("post_id",post.id);
+
+if(likesError){
+  console.log(likesError.message);
+}
+
+let liked=likes?.some(item=>item.user_id===currentUser.id)||false;
+let count=likes?.length||0;
+
+const updateLikeButton=()=>{
+  likeButton.textContent=(liked?"❤️ ":"🤍 ")+count+" إعجاب";
+};
+
+updateLikeButton();
+
+likeButton.onclick=async()=>{
+  likeButton.disabled=true;
+
+  if(liked){
+    const {error}=await lisanDB.from("post_likes")
+      .delete()
+      .eq("post_id",post.id)
+      .eq("user_id",currentUser.id);
+
+    if(!error){
+      liked=false;
+      count--;
+    }
+  }else{
+    const {error}=await lisanDB.from("post_likes")
+      .insert({post_id:post.id,user_id:currentUser.id});
+
+    if(!error){
+      liked=true;
+      count++;
+    }
+  }
+
+  updateLikeButton();
+  likeButton.disabled=false;
+};
+
+likesArea.appendChild(likeButton);
+card.appendChild(likesArea);
+
+  const commentsArea=document.createElement("div");
+commentsArea.style.marginTop="15px";
+
+const commentsTitle=document.createElement("h4");
+commentsTitle.textContent="💬 التعليقات";
+commentsArea.appendChild(commentsTitle);
+
+const commentInput=document.createElement("textarea");
+commentInput.placeholder="اكتب تعليقك...";
+commentInput.style.width="100%";
+commentsArea.appendChild(commentInput);
+
+const commentButton=document.createElement("button");
+commentButton.textContent="إرسال التعليق";
+
+commentButton.onclick=async()=>{
+  const body=commentInput.value.trim();
+
+  if(!body)return;
+
+  commentButton.disabled=true;
+
+  const {error}=await lisanDB
+    .from("post_comments")
+    .insert({
+      post_id:post.id,
+      user_id:currentUser.id,
+      body:body
+    });
+
+  commentButton.disabled=false;
+
+  if(error){
+    alert("تعذر إرسال التعليق: "+error.message);
+    return;
+  }
+
+  commentInput.value="";
+  loadPosts();
+};
+
+commentsArea.appendChild(commentButton);
+
+const {data:comments,error:commentsError}=await lisanDB
+  .from("post_comments")
+  .select("*")
+  .eq("post_id",post.id)
+  .order("created_at",{ascending:true});
+
+if(commentsError){
+  console.log(commentsError.message);
+}
+
+(comments||[]).forEach(comment=>{
+  const item=document.createElement("p");
+  item.textContent=comment.body;
+  item.style.cssText="padding:8px;background:#f1f3f8;border-radius:8px;margin-top:8px;color:#222";
+  commentsArea.appendChild(item);
+});
+
+card.appendChild(commentsArea); list.appendChild(card);
+  }
+}
+
+async function saveProfile(){
+  if(!currentUser)return;
+
+  const profile={
+    id:currentUser.id,
+    username:document.getElementById("username").value.trim(),
+    country:document.getElementById("country").value.trim(),
+    native:document.getElementById("native").value.trim(),
+    learning:document.getElementById("learning").value.trim(),
+    bio:document.getElementById("bio").value.trim()
+  };
+
+  const {error}=await lisanDB.from("profiles").upsert(profile);
+
+  document.getElementById("profileMessage").textContent=
+    error ? "تعذر الحفظ: "+error.message : "تم حفظ بياناتك بنجاح.";
+}
+
+async function uploadAvatar(){
+  if(!currentUser)return;
+
+  const file=document.getElementById("avatarFile").files[0];
+  const msg=document.getElementById("avatarMessage");
+
+  if(!file){
+    msg.textContent="اختر صورة أولاً.";
+    return;
+  }
+
+  if(!file.type.startsWith("image/")){
+    msg.textContent="الملف يجب أن يكون صورة.";
+    return;
+  }
+
+  msg.textContent="جارٍ رفع الصورة...";
+
+  const ext=file.name.split(".").pop().toLowerCase();
+  const path=currentUser.id+"/"+Date.now()+"."+ext;
+
+  const {error:uploadError}=await lisanDB.storage
+    .from("lisan-avatars")
+    .upload(path,file);
+
+  if(uploadError){
+    msg.textContent="تعذر رفع الصورة: "+uploadError.message;
+    return;
+  }
+
+  const {data}=lisanDB.storage
+    .from("lisan-avatars")
+    .getPublicUrl(path);
+
+  const avatarUrl=data.publicUrl;
+
+  const {error:saveError}=await lisanDB
+    .from("profiles")
+    .update({avatar_url:avatarUrl})
+    .eq("id",currentUser.id);
+
+  if(saveError){
+    msg.textContent="تم رفع الصورة لكن تعذر حفظ رابطها: "+saveError.message;
+    return;
+  }
+
+  document.getElementById("avatarPreview").src=avatarUrl;
+  msg.textContent="تم تحديث صورتك الشخصية بنجاح!";
+}
+  async function startApp(){
+  const {data,error}=await lisanDB.auth.getSession();
+  if(error){
+    message(error.message);
+    return;
+  }
+  updateApp(data.session);
+}
+
+lisanDB.auth.onAuthStateChange((event,session)=>{
+  updateApp(session);
+});
+
+startApp();
+</script>
+</body>
+</html>
