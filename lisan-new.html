@@ -380,26 +380,42 @@ async function publishPost(){
   const list=document.getElementById("postsList");
   list.textContent="جارٍ تحميل المنشورات...";
 
-  const {data,error}=await lisanDB
+  const {data:posts,error}=await lisanDB
     .from("posts")
     .select("*")
     .order("created_at",{ascending:false});
 
   if(error){
-    list.textContent="تعذر تحميل المنشورات: "+error.message;
+    list.textContent=error.message;
     return;
   }
 
   list.innerHTML="";
 
-  if(!data.length){
-    list.textContent="لا توجد منشورات حتى الآن. كن أول من ينشر!";
-    return;
-  }
+  for(const post of posts){
 
-  data.forEach(post=>{
+    const {data:profile}=await lisanDB
+      .from("profiles")
+      .select("username,avatar_url")
+      .eq("id",post.user_id)
+      .maybeSingle();
+
     const card=document.createElement("div");
     card.className="card";
+
+    const header=document.createElement("div");
+    header.style.cssText="display:flex;align-items:center;gap:12px;margin-bottom:12px";
+
+    const avatar=document.createElement("img");
+    avatar.src=profile?.avatar_url||"https://placehold.co/50x50?text=L";
+    avatar.style.cssText="width:50px;height:50px;border-radius:50%;object-fit:cover";
+
+    const name=document.createElement("strong");
+    name.textContent=profile?.username||"عضو LISAN";
+
+    header.appendChild(avatar);
+    header.appendChild(name);
+    card.appendChild(header);
 
     const content=document.createElement("p");
     content.textContent=post.body||"";
@@ -418,7 +434,8 @@ async function publishPost(){
     card.appendChild(date);
 
     list.appendChild(card);
-  });
+  }
+} });
 }
 async function saveProfile(){
   if(!currentUser)return;
