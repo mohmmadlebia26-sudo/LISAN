@@ -433,7 +433,36 @@ async function publishPost(){
     date.textContent=new Date(post.created_at).toLocaleString();
     card.appendChild(date);
 
-        list.appendChild(card);
+       const likesArea=document.createElement("div");
+likesArea.style.marginTop="12px";
+
+const likeButton=document.createElement("button");
+
+const {data:likes}=await lisanDB
+  .from("post_likes")
+  .select("user_id")
+  .eq("post_id",post.id);
+
+const liked=likes?.some(item=>item.user_id===currentUser.id);
+
+likeButton.textContent=(liked?"❤️ ":"🤍 ")+(likes?.length||0)+" إعجاب";
+
+likeButton.onclick=async()=>{
+  if(liked){
+    await lisanDB.from("post_likes")
+      .delete()
+      .eq("post_id",post.id)
+      .eq("user_id",currentUser.id);
+  }else{
+    await lisanDB.from("post_likes")
+      .insert({post_id:post.id,user_id:currentUser.id});
+  }
+
+  loadPosts();
+};
+
+likesArea.appendChild(likeButton);
+card.appendChild(likesArea); list.appendChild(card);
   }
 }
 
