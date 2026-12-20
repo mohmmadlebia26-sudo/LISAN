@@ -458,7 +458,25 @@ likeButton.onclick=async()=>{
       .insert({post_id:post.id,user_id:currentUser.id});
   }
 
+  const newLiked=!liked;
+const count=likesArea.querySelector("button");
+
+count.textContent=(newLiked?"❤️ ":"🤍 ")+
+((likes?.length||0)+(newLiked?1:-1))+" إعجاب";
+
+count.onclick=null;
+count.onclick=async()=>{
+  if(newLiked){
+    await lisanDB.from("post_likes")
+      .delete()
+      .eq("post_id",post.id)
+      .eq("user_id",currentUser.id);
+  }else{
+    await lisanDB.from("post_likes")
+      .insert({post_id:post.id,user_id:currentUser.id});
+  }
   loadPosts();
+};
 };
 
 likesArea.appendChild(likeButton);
