@@ -433,10 +433,10 @@ async function publishPost(){
     date.textContent=new Date(post.created_at).toLocaleString();
     card.appendChild(date);
 
-    list.appendChild(card);
+        list.appendChild(card);
   }
-} });
 }
+
 async function saveProfile(){
   if(!currentUser)return;
 
