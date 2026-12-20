@@ -6,7 +6,83 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LISAN - لسان</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
+/* LISAN Modern Design */
+:root {
+  --primary: #3157D5;
+  --navy: #172554;
+  --gold: #F2BD43;
+  --background: #FFFFFF;
+  --surface: #F1F5F9;
+  --text: #172554;
+}
+
+body {
+  background: var(--background);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  line-height: 1.7;
+}
+
+h1, h2, h3, h4 {
+  color: var(--navy);
+}
+
+button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+.card {
+  background: white;
+  border: 1px solid #E2E8F0;
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 16px rgba(23,37,84,0.06);
+}
+
+input, textarea, select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  border: 1px solid #CBD5E1;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #172554;
+  font-size: 15px;
+  margin: 7px 0;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: 2px solid #3157D5;
+  border-color: #3157D5;
+}
+
+nav, .tabs {
+  background: white;
+  border-radius: 16px;
+  padding: 10px;
+  box-shadow: 0 3px 14px rgba(23,37,84,0.08);
+}
+
+.muted {
+  color: #64748B;
+}
+
+img {
+  max-width: 100%;
+}<style>
 :root {
   --blue:#1746a2;
   --navy:#101d3a;
