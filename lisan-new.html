@@ -296,7 +296,55 @@ async function saveProfile(){
     error ? "تعذر الحفظ: "+error.message : "تم حفظ بياناتك بنجاح.";
 }
 
-async function startApp(){
+async function uploadAvatar(){
+  if(!currentUser)return;
+
+  const file=document.getElementById("avatarFile").files[0];
+  const msg=document.getElementById("avatarMessage");
+
+  if(!file){
+    msg.textContent="اختر صورة أولاً.";
+    return;
+  }
+
+  if(!file.type.startsWith("image/")){
+    msg.textContent="الملف يجب أن يكون صورة.";
+    return;
+  }
+
+  msg.textContent="جارٍ رفع الصورة...";
+
+  const ext=file.name.split(".").pop().toLowerCase();
+  const path=currentUser.id+"/"+Date.now()+"."+ext;
+
+  const {error:uploadError}=await lisanDB.storage
+    .from("lisan-avatars")
+    .upload(path,file);
+
+  if(uploadError){
+    msg.textContent="تعذر رفع الصورة: "+uploadError.message;
+    return;
+  }
+
+  const {data}=lisanDB.storage
+    .from("lisan-avatars")
+    .getPublicUrl(path);
+
+  const avatarUrl=data.publicUrl;
+
+  const {error:saveError}=await lisanDB
+    .from("profiles")
+    .update({avatar_url:avatarUrl})
+    .eq("id",currentUser.id);
+
+  if(saveError){
+    msg.textContent="تم رفع الصورة لكن تعذر حفظ رابطها: "+saveError.message;
+    return;
+  }
+
+  document.getElementById("avatarPreview").src=avatarUrl;
+  msg.textContent="تم تحديث صورتك الشخصية بنجاح!";
+}
   const {data,error}=await lisanDB.auth.getSession();
   if(error){message(error.message);return}
   updateApp(data.session);
