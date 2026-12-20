@@ -486,7 +486,67 @@ likeButton.onclick=async()=>{
 likesArea.appendChild(likeButton);
 card.appendChild(likesArea);
 
-   list.appendChild(card);
+  const commentsArea=document.createElement("div");
+commentsArea.style.marginTop="15px";
+
+const commentsTitle=document.createElement("h4");
+commentsTitle.textContent="💬 التعليقات";
+commentsArea.appendChild(commentsTitle);
+
+const commentInput=document.createElement("textarea");
+commentInput.placeholder="اكتب تعليقك...";
+commentInput.style.width="100%";
+commentsArea.appendChild(commentInput);
+
+const commentButton=document.createElement("button");
+commentButton.textContent="إرسال التعليق";
+
+commentButton.onclick=async()=>{
+  const body=commentInput.value.trim();
+
+  if(!body)return;
+
+  commentButton.disabled=true;
+
+  const {error}=await lisanDB
+    .from("post_comments")
+    .insert({
+      post_id:post.id,
+      user_id:currentUser.id,
+      body:body
+    });
+
+  commentButton.disabled=false;
+
+  if(error){
+    alert("تعذر إرسال التعليق: "+error.message);
+    return;
+  }
+
+  commentInput.value="";
+  loadPosts();
+};
+
+commentsArea.appendChild(commentButton);
+
+const {data:comments,error:commentsError}=await lisanDB
+  .from("post_comments")
+  .select("*")
+  .eq("post_id",post.id)
+  .order("created_at",{ascending:true});
+
+if(commentsError){
+  console.log(commentsError.message);
+}
+
+(comments||[]).forEach(comment=>{
+  const item=document.createElement("p");
+  item.textContent=comment.body;
+  item.style.cssText="padding:8px;background:#f1f3f8;border-radius:8px;margin-top:8px;color:#222";
+  commentsArea.appendChild(item);
+});
+
+card.appendChild(commentsArea); list.appendChild(card);
   }
 }
 
