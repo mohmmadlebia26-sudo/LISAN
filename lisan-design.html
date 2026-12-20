@@ -117,7 +117,7 @@ footer{text-align:center;padding:25px;color:#71809a;font-size:12px}
 /* LISAN Bottom Navigation */
 .bottom-nav {
   position: fixed;
-  bottom: 0;
+  top: 0;
   left: 0;
   right: 0;
   z-index: 9999;
@@ -127,10 +127,9 @@ footer{text-align:center;padding:25px;color:#71809a;font-size:12px}
   gap: 2px;
   background: #ffffff;
   border-top: 1px solid #e2e8f0;
-  border-radius: 18px 18px 0 0;
+  border-radius: 0 0 18px 18px;
   padding: 8px 2px;
-  box-shadow: 0 -4px 18px rgba(23,37,84,0.10);
-}
+  box-shadow: 0 4px 18px rgba(23,37,84,0.10);}
 
 .bottom-nav button {
   flex: 1;
@@ -155,7 +154,9 @@ footer{text-align:center;padding:25px;color:#71809a;font-size:12px}
 }
 
 body {
-  padding-bottom: 85px;
+  padding-top: 85px;
+  padding-bottom: 15px;
+}
 }</style>
 </head>
 <body>
