@@ -369,5 +369,28 @@ async function logoutLisan() {
     error ? error.message : "تم تسجيل الخروج.";
 }
 </script>
-</body>
+<script>
+async function loadProfile() {
+  const { data: { user } } = await lisanDB.auth.getUser();
+
+  if (!user) return;
+
+  const { data, error } = await lisanDB
+    .from('profiles')
+    .select('username, country, native_language, learning_language')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (error || !data) return;
+
+  document.getElementById('username').value = data.username || '';
+  document.getElementById('country').value = data.country || '';
+  document.getElementById('native').value = data.native_language || '';
+  document.getElementById('learning').value = data.learning_language || '';
+}
+
+lisanDB.auth.onAuthStateChange((event, session) => {
+  if (session) loadProfile();
+});
+</script></body>
 </html>
