@@ -102,6 +102,19 @@ footer{text-align:center;padding:25px;color:#71809a;font-size:12px}
 
     <section id="profilePage" class="page card hidden">
       <h2>ملفي الشخصي</h2>
+
+<div style="text-align:center;margin:20px 0">
+  <img id="avatarPreview"
+       src="https://placehold.co/130x130?text=LISAN"
+       style="width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid #f2bd43">
+
+  <p>
+    <input type="file" id="avatarFile" accept="image/*">
+  </p>
+
+  <button onclick="uploadAvatar()">تغيير الصورة الشخصية</button>
+  <p id="avatarMessage" class="muted"></p>
+</div>
       <label>الاسم واسم المستخدم</label>
       <input id="username" placeholder="اكتب اسمك">
       <label>البلد</label>
