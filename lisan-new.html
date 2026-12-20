@@ -262,13 +262,18 @@ function showPage(name){
 
 async function loadProfile(){
   if(!currentUser)return;
+
   const {data,error}=await lisanDB
     .from("profiles")
     .select("*")
     .eq("id",currentUser.id)
     .maybeSingle();
 
-  if(error){console.log(error.message);return}
+  if(error){
+    console.log(error.message);
+    return;
+  }
+
   if(!data)return;
 
   document.getElementById("username").value=data.username||"";
@@ -276,6 +281,10 @@ async function loadProfile(){
   document.getElementById("native").value=data.native||"";
   document.getElementById("learning").value=data.learning||"";
   document.getElementById("bio").value=data.bio||"";
+
+  if(data.avatar_url){
+    document.getElementById("avatarPreview").src=data.avatar_url;
+  }
 }
 
 async function saveProfile(){
