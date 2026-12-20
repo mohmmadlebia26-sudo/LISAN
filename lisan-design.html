@@ -220,6 +220,40 @@ nav.tabs.bottom-nav button span {
 nav.tabs.bottom-nav button small {
   color: white !important;
   font-size: 10px;
+}/* LISAN Welcome Banner */
+.welcome-banner {
+  position: relative;
+  width: 100%;
+  margin: 15px auto;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #172554;
+  box-shadow: 0 6px 20px rgba(23,37,84,0.15);
+}
+
+.welcome-image {
+  display: block;
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+}
+
+.welcome-text {
+  padding: 12px 16px;
+  text-align: center;
+  background: #FFFFFF;
+}
+
+.welcome-text h2 {
+  color: #3157D5;
+  margin: 5px 0;
+  font-size: 20px;
+}
+
+.welcome-text p {
+  color: #475569;
+  margin: 5px 0;
+  font-size: 13px;
 }</style>
 </head>
 <body>
@@ -261,11 +295,20 @@ nav.tabs.bottom-nav button small {
   </section>
 
   <section id="appSection" class="hidden">
-    <div class="profile-head">
-      <h2>أهلاً بك في عالم LISAN 🌍</h2>
-      <p>تواصل، تعلّم، واكتشف العالم بلغاته.</p>
-      <p id="userEmail" class="muted"></p>
-    </div>
+    <div class="profile-head welcome-banner">
+
+  <img
+    src="lisan-welcome-banner.png"
+    alt="مرحباً بك في عالم LISAN"
+    class="welcome-image">
+
+  <div class="welcome-text">
+    <h2>أهلاً بك في عالم LISAN</h2>
+    <p>تواصل، تعلّم، واكتشف العالم بلغاته.</p>
+    <p id="userEmail" class="muted"></p>
+  </div>
+
+</div>
 
     <nav class="tabs bottom-nav">
 
