@@ -267,15 +267,18 @@ async function loadProfile(){
 
 async function saveProfile(){
   if(!currentUser)return;
+
   const profile={
     id:currentUser.id,
     username:document.getElementById("username").value.trim(),
     country:document.getElementById("country").value.trim(),
     native:document.getElementById("native").value.trim(),
-    learning:document.getElementById("learning").value.trim()
+    learning:document.getElementById("learning").value.trim(),
+    bio:document.getElementById("bio").value.trim()
   };
 
   const {error}=await lisanDB.from("profiles").upsert(profile);
+
   document.getElementById("profileMessage").textContent=
     error ? "تعذر الحفظ: "+error.message : "تم حفظ بياناتك بنجاح.";
 }
