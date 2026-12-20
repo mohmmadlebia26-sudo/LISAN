@@ -421,14 +421,17 @@ function updateAuthUI(session) {
   const loggedEmail = document.getElementById('loggedEmail');
 
   if (session) {
-    loggedOut.style.display = 'none';
-    loggedIn.style.display = 'block';
-    loggedEmail.textContent = session.user.email || '';
-    loadProfile();
+  loggedOut.hidden = true;
+  loggedIn.hidden = false;
+  loggedOut.style.display = 'none';
+  loggedIn.style.display = 'block';
   } else {
-    loggedOut.style.display = 'block';
-    loggedIn.style.display = 'none';
-    loggedEmail.textContent = '';
+  loggedOut.hidden = false;
+  loggedIn.hidden = true;
+  loggedOut.style.display = 'block';
+  loggedIn.style.display = 'none';
+  loggedEmail.textContent = '';
+}
   }
 }
 
