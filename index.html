@@ -184,8 +184,30 @@ nav span{display:block;font-size:20px;margin-bottom:4px}
   <section id="profile" class="hidden">
     <h2>👤 ملفي الشخصي</h2>
     
-<div class="card">
+<div class="card" id="authCard">
   <h3>🔐 حساب LISAN</h3>
+
+  <div id="loggedOut">
+    <label>البريد الإلكتروني</label>
+    <input id="authEmail" type="email"
+      placeholder="أدخل بريدك الإلكتروني">
+
+    <label>كلمة المرور</label>
+    <input id="authPassword" type="password"
+      placeholder="أدخل كلمة المرور">
+
+    <button onclick="registerLisan()">إنشاء حساب</button>
+    <button onclick="loginLisan()">تسجيل الدخول</button>
+  </div>
+
+  <div id="loggedIn" style="display:none">
+    <p>مرحباً بك في LISAN 🌍</p>
+    <p id="loggedEmail"></p>
+    <button onclick="logoutLisan()">تسجيل الخروج</button>
+  </div>
+
+  <p id="authMessage"></p>
+</div>
   <label>البريد الإلكتروني</label>
   <input id="authEmail" type="email" placeholder="أدخل بريدك الإلكتروني">
 
@@ -391,6 +413,27 @@ async function loadProfile() {
 
 lisanDB.auth.onAuthStateChange((event, session) => {
   if (session) loadProfile();
+});
+</script><script>
+function updateAuthUI(session) {
+  const loggedOut = document.getElementById('loggedOut');
+  const loggedIn = document.getElementById('loggedIn');
+  const loggedEmail = document.getElementById('loggedEmail');
+
+  if (session) {
+    loggedOut.style.display = 'none';
+    loggedIn.style.display = 'block';
+    loggedEmail.textContent = session.user.email || '';
+    loadProfile();
+  } else {
+    loggedOut.style.display = 'block';
+    loggedIn.style.display = 'none';
+    loggedEmail.textContent = '';
+  }
+}
+
+lisanDB.auth.onAuthStateChange((event, session) => {
+  updateAuthUI(session);
 });
 </script></body>
 </html>
