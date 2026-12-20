@@ -221,16 +221,24 @@ nav span{display:block;font-size:20px;margin-bottom:4px}
 </nav>
 
 <script>
-function showPage(id,btn){
-  document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
-  document.getElementById(id).classList.remove('hidden');
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  else document.querySelectorAll('nav button')[0].classList.add('active');
-}
-function translateDemo(){
-  document.getElementById('translation').innerHTML=
-  '<p>تم استلام النص. سيتم ربط محرك الترجمة الحقيقي لاحقاً.</p>';
+function showPage(id, btn) {
+  document.querySelectorAll('main section').forEach(section => {
+    section.classList.add('hidden');
+  });
+
+  const page = document.getElementById(id);
+
+  if (page) {
+    page.classList.remove('hidden');
+  }
+
+  document.querySelectorAll('nav button').forEach(button => {
+    button.classList.remove('active');
+  });
+
+  if (btn) {
+    btn.classList.add('active');
+  }
 }
 function publish(){
   const input=document.getElementById('postText');
