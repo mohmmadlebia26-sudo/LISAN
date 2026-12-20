@@ -354,8 +354,12 @@ async function uploadAvatar(){
   document.getElementById("avatarPreview").src=avatarUrl;
   msg.textContent="تم تحديث صورتك الشخصية بنجاح!";
 }
+  async function startApp(){
   const {data,error}=await lisanDB.auth.getSession();
-  if(error){message(error.message);return}
+  if(error){
+    message(error.message);
+    return;
+  }
   updateApp(data.session);
 }
 
