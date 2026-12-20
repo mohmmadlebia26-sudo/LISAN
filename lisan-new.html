@@ -376,6 +376,49 @@ async function publishPost(){
   document.getElementById("postImage").value="";
   msg.textContent="تم نشر منشورك بنجاح!";
   loadPosts();
+}async function loadPosts(){
+  const list=document.getElementById("postsList");
+  list.textContent="جارٍ تحميل المنشورات...";
+
+  const {data,error}=await lisanDB
+    .from("posts")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    list.textContent="تعذر تحميل المنشورات: "+error.message;
+    return;
+  }
+
+  list.innerHTML="";
+
+  if(!data.length){
+    list.textContent="لا توجد منشورات حتى الآن. كن أول من ينشر!";
+    return;
+  }
+
+  data.forEach(post=>{
+    const card=document.createElement("div");
+    card.className="card";
+
+    const content=document.createElement("p");
+    content.textContent=post.body||"";
+    card.appendChild(content);
+
+    if(post.image_url){
+      const img=document.createElement("img");
+      img.src=post.image_url;
+      img.style.cssText="width:100%;max-height:400px;object-fit:contain;border-radius:12px";
+      card.appendChild(img);
+    }
+
+    const date=document.createElement("small");
+    date.className="muted";
+    date.textContent=new Date(post.created_at).toLocaleString();
+    card.appendChild(date);
+
+    list.appendChild(card);
+  });
 }
 async function saveProfile(){
   if(!currentUser)return;
