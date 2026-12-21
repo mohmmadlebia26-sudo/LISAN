@@ -1584,7 +1584,10 @@ async function sendFriendRequest(friendId) {
     return;
   }
 
-  alert("تم إرسال طلب الصداقة بنجاح.");
+  await showLisanMessage(
+  "تم إرسال طلب الصداقة بنجاح.",
+  "طلب صداقة جديد"
+);
 }// =================================
 // LISAN FRIEND REQUESTS
 // =================================
