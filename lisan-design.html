@@ -425,13 +425,33 @@ nav.tabs.bottom-nav button small {
 
   
 <label for="liveLanguage">لغة المتحدث:</label>
+
 <select id="liveLanguage">
-  <option value="ar-SA">العربية</option>
-  <option value="en-US">English</option>
-  <option value="fr-FR">Français</option>
-  <option value="de-DE">Deutsch</option>
-  <option value="es-ES">Español</option>
+  <optgroup label="اللهجات العربية">
+    <option value="ar-SA">العربية الفصحى</option>
+    <option value="ar-SD">السودانية</option>
+    <option value="ar-EG">المصرية</option>
+    <option value="ar-SA">الخليجية</option>
+    <option value="ar-LB">الشامية</option>
+    <option value="ar-IQ">العراقية</option>
+    <option value="ar-MA">المغربية</option>
+    <option value="ar-DZ">الجزائرية</option>
+    <option value="ar-TN">التونسية</option>
+    <option value="ar-YE">اليمنية</option>
+  </optgroup>
+
+  <optgroup label="اللغات العالمية">
+    <option value="en-US">English</option>
+    <option value="fr-FR">Français</option>
+    <option value="de-DE">Deutsch</option>
+    <option value="es-ES">Español</option>
+    <option value="zh-CN">中文 - الصينية المبسطة</option>
+    <option value="zh-TW">繁體中文 - الصينية التقليدية</option>
+    <option value="ja-JP">日本語 - اليابانية</option>
+    <option value="ko-KR">한국어 - الكورية</option>
+  </optgroup>
 </select>
+
 
 <label for="targetLanguage">لغة المستلم:</label>
 <select id="targetLanguage">
