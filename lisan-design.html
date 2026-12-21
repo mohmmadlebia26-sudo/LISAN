@@ -1035,7 +1035,8 @@ function startLisanLive() {
         "🎙️ يستمع إليك الآن...";
     };
 
-    lisanRecognition.onresult = function (event) {
+    
+lisanRecognition.onresult = function (event) {
   let finalText = "";
   let interimText = "";
 
@@ -1051,7 +1052,14 @@ function startLisanLive() {
 
   document.getElementById("liveResult").textContent =
     finalText + interimText;
+
+  const lastResult = event.results[event.results.length - 1];
+
+  if (lastResult && lastResult.isFinal && finalText.trim()) {
+    translateLisanLive();
+  }
 };
+
 
     lisanRecognition.onerror = function (event) {
       document.getElementById("liveResult").textContent =
