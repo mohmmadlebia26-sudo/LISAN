@@ -1162,16 +1162,17 @@ async function translateLisanLive() {
 
 function speakLisanTranslation() {
   const text = document.getElementById("translatedResult").textContent.trim();
-
   const language = document.getElementById("targetLanguage").value;
 
   if (!text || text === "ستظهر الترجمة هنا...") {
     alert("ترجم الكلام أولاً.");
+    lisanProcessing = false;
     return;
   }
 
   if (!("speechSynthesis" in window)) {
     alert("المتصفح لا يدعم النطق الصوتي.");
+    lisanProcessing = false;
     return;
   }
 
@@ -1180,6 +1181,20 @@ function speakLisanTranslation() {
   const speech = new SpeechSynthesisUtterance(text);
   speech.lang = language;
   speech.rate = 0.9;
+
+  speech.onend = function () {
+    lisanProcessing = false;
+
+    if (lisanAutoConversation) {
+      setTimeout(() => {
+        startLisanLive();
+      }, 500);
+    }
+  };
+
+  speech.onerror = function () {
+    lisanProcessing = false;
+  };
 
   window.speechSynthesis.speak(speech);
 }
