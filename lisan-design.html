@@ -1327,6 +1327,18 @@ let lisanSpeakerMode = "me";
 function selectLisanSpeaker(speaker) {
   if (speaker !== "me" && speaker !== "other") return;
 
+  // إيقاف الاستماع والنطق السابق
+  lisanAutoConversation = false;
+  lisanProcessing = false;
+
+  if (lisanRecognition && lisanListening) {
+    lisanRecognition.stop();
+  }
+
+  lisanListening = false;
+  window.speechSynthesis.cancel();
+
+  // تبديل اتجاه اللغات عند تغيير المتحدث
   if (speaker !== lisanSpeakerMode) {
     swapLisanLanguages();
     lisanSpeakerMode = speaker;
@@ -1341,10 +1353,15 @@ function selectLisanSpeaker(speaker) {
   }
 
   document.getElementById("liveResult").textContent =
-    "تحدث الآن باللغة المختارة.";
+    "🎙️ جارٍ تشغيل الميكروفون...";
 
   document.getElementById("translatedResult").textContent =
     "ستظهر الترجمة هنا.";
+
+  // بدء الاستماع تلقائياً
+  setTimeout(function () {
+    startLisanLive();
+  }, 500);
 }
 
 function stopLisanLive() {
