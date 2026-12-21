@@ -984,6 +984,40 @@ lisanDB.auth.onAuthStateChange((event,session)=>{
 });
 
 startApp();
-</script>
+function startLisanLive() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("متصفحك لا يدعم التعرف على الكلام. جرّب Chrome.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = document.getElementById("liveLanguage").value;
+  recognition.continuous = false;
+  recognition.interimResults = true;
+
+  const result = document.getElementById("liveResult");
+
+  result.textContent = "استمع إليك الآن... تحدث.";
+
+  recognition.onresult = function(event) {
+    let text = "";
+
+    for (let i = 0; i < event.results.length; i++) {
+      text += event.results[i][0].transcript + " ";
+    }
+
+    result.textContent = text;
+  };
+
+  recognition.onerror = function() {
+    result.textContent = "تعذّر تشغيل الميكروفون. تحقق من إذن الوصول.";
+  };
+
+  recognition.start();
+}</script>
 </body>
 </html>
