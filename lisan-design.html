@@ -1119,6 +1119,30 @@ async function translateLisanLive() {
       "تعذّرت الترجمة حالياً. حاول مرة أخرى.";
   }
 }
+
+function speakLisanTranslation() {
+  const text = document.getElementById("translatedResult").textContent.trim();
+
+  const language = document.getElementById("targetLanguage").value;
+
+  if (!text || text === "ستظهر الترجمة هنا...") {
+    alert("ترجم الكلام أولاً.");
+    return;
+  }
+
+  if (!("speechSynthesis" in window)) {
+    alert("المتصفح لا يدعم النطق الصوتي.");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = language;
+  speech.rate = 0.9;
+
+  window.speechSynthesis.speak(speech);
+}
 </script>
 </body>
 </html>
