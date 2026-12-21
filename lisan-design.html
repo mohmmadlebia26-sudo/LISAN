@@ -1748,7 +1748,10 @@ const confirmed = await showLisanConfirm(
     return;
   }
 
-  alert("تمت إزالة الصديق بنجاح.");
+  await showLisanMessage(
+  "تمت إزالة الصديق من قائمة أصدقائك بنجاح.",
+  "تمت إزالة الصديق"
+);
   await loadFriendsData();
 }// LISAN Custom Confirmation
 function showLisanConfirm(message) {
