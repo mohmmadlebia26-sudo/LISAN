@@ -1583,11 +1583,12 @@ async function sendFriendRequest(friendId) {
 
   if (error) {
     console.error(error);
-    alert(
-      error.code === "23505"
-        ? "يوجد طلب صداقة سابق."
-        : "تعذر إرسال الطلب. ربما أرسلت طلباً لهذا المستخدم من قبل."
-    );
+    await showLisanMessage(
+  error.code === "23505"
+    ? "يوجد طلب صداقة سابق بينكما."
+    : "تعذر إرسال الطلب. ربما أرسلت طلباً لهذا المستخدم من قبل.",
+  "تنبيه من LISAN"
+);
     return;
   }
 
