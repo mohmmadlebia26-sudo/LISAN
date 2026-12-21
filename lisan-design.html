@@ -1771,6 +1771,32 @@ function showLisanConfirm(message) {
     acceptBtn.addEventListener("click", accept);
     cancelBtn.addEventListener("click", cancel);
   });
+}// LISAN Custom Message
+function showLisanMessage(message, title = "إشعار من LISAN") {
+  return new Promise(resolve => {
+    const modal = document.getElementById("lisanConfirmModal");
+    const titleBox = document.getElementById("lisanConfirmTitle");
+    const messageBox = document.getElementById("lisanConfirmMessage");
+    const acceptBtn = document.getElementById("lisanConfirmAccept");
+    const cancelBtn = document.getElementById("lisanConfirmCancel");
+
+    titleBox.textContent = title;
+    messageBox.textContent = message;
+
+    cancelBtn.style.display = "none";
+    acceptBtn.textContent = "حسناً";
+    modal.classList.remove("hidden");
+
+    function finish() {
+      modal.classList.add("hidden");
+      cancelBtn.style.display = "";
+      acceptBtn.textContent = "تأكيد";
+      acceptBtn.removeEventListener("click", finish);
+      resolve();
+    }
+
+    acceptBtn.addEventListener("click", finish);
+  });
 }</script>
 <!-- LISAN Confirmation Modal -->
 <div id="lisanConfirmModal" class="lisan-modal hidden">
