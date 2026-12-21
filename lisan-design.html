@@ -1154,6 +1154,36 @@ function speakLisanTranslation() {
 
   window.speechSynthesis.speak(speech);
 }
+
+function swapLisanLanguages() {
+  const source = document.getElementById("liveLanguage");
+  const target = document.getElementById("targetLanguage");
+
+  const oldSource = source.value.split("-")[0];
+  const oldTarget = target.value;
+
+  const languageMap = {
+    ar: "ar-SA",
+    en: "en-US",
+    fr: "fr-FR",
+    de: "de-DE",
+    es: "es-ES"
+  };
+
+  if (!languageMap[oldTarget]) {
+    alert("لغة المستلم غير مدعومة حالياً.");
+    return;
+  }
+
+  source.value = languageMap[oldTarget];
+  target.value = oldSource;
+
+  document.getElementById("liveResult").textContent =
+    "تحدث الآن باللغة الجديدة.";
+
+  document.getElementById("translatedResult").textContent =
+    "ستظهر الترجمة هنا.";
+}
 </script>
 </body>
 </html>
