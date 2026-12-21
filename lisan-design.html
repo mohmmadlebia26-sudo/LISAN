@@ -1741,7 +1741,10 @@ const confirmed = await showLisanConfirm(
 
   if (error) {
     console.error(error);
-    alert("تعذرت إزالة الصديق.");
+    await showLisanMessage(
+  "تعذرت إزالة الصديق. يرجى المحاولة مرة أخرى.",
+  "تعذّر تنفيذ العملية"
+);
     return;
   }
 
