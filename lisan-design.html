@@ -1206,9 +1206,11 @@ async function translateLisanLive() {
 
     speakLisanTranslation();
 
-  } catch (error) {
+ } catch (error) {
     translated.textContent =
-      "تعذّرت الترجمة: " + error.message;
+      "خطأ الترجمة: " + error.message;
+
+    console.error("LISAN Translation Error:", error);
 
     lisanProcessing = false;
   }
