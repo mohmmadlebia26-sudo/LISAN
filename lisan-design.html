@@ -764,7 +764,12 @@ function updateApp(session){
 
 function showPage(name){
   document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+
   document.getElementById(name+"Page").classList.remove("hidden");
+
+  if(name === "friends"){
+    loadFriendsData();
+  }
 }
 
 async function loadProfile(){
