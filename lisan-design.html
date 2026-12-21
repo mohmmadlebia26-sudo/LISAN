@@ -1566,7 +1566,10 @@ function escapeLisanText(value) {
 // إرسال طلب صداقة
 async function sendFriendRequest(friendId) {
   if (!currentUser) {
-    alert("يرجى تسجيل الدخول أولاً.");
+    await showLisanMessage(
+  "يرجى تسجيل الدخول أولاً حتى تتمكن من إضافة الأصدقاء.",
+  "تسجيل الدخول مطلوب"
+);
     return;
   }
 
