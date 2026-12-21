@@ -1614,9 +1614,13 @@ async function loadFriendsData() {
 
   if (error) {
     console.error(error);
-    incomingBox.innerHTML = "<p>تعذر تحميل الطلبات.</p>";
-    outgoingBox.innerHTML = "";
-    friendsBox.innerHTML = "";
+    incomingBox.innerHTML = `
+  <div class="card">
+    <p style="color:#dc3545;">تعذر تحميل طلبات الصداقة. يرجى المحاولة مرة أخرى.</p>
+  </div>
+`;
+outgoingBox.innerHTML = "";
+friendsBox.innerHTML = "";
     return;
   }
 
