@@ -1720,9 +1720,9 @@ async function respondToFriendRequest(requestId, newStatus) {
 async function removeLisanFriend(friendId) {
   if (!currentUser) return;
 
-  const confirmed = confirm(
-    "هل أنت متأكد أنك تريد إزالة هذا الصديق؟"
-  );
+const confirmed = await showLisanConfirm(
+  "هل أنت متأكد أنك تريد إزالة هذا الصديق من قائمة أصدقائك؟"
+);
 
   if (!confirmed) return;
 
