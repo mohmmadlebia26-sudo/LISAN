@@ -1742,6 +1742,35 @@ async function removeLisanFriend(friendId) {
 
   alert("تمت إزالة الصديق بنجاح.");
   await loadFriendsData();
+}// LISAN Custom Confirmation
+function showLisanConfirm(message) {
+  return new Promise(resolve => {
+    const modal = document.getElementById("lisanConfirmModal");
+    const messageBox = document.getElementById("lisanConfirmMessage");
+    const acceptBtn = document.getElementById("lisanConfirmAccept");
+    const cancelBtn = document.getElementById("lisanConfirmCancel");
+
+    messageBox.textContent = message;
+    modal.classList.remove("hidden");
+
+    function finish(result) {
+      modal.classList.add("hidden");
+      acceptBtn.removeEventListener("click", accept);
+      cancelBtn.removeEventListener("click", cancel);
+      resolve(result);
+    }
+
+    function accept() {
+      finish(true);
+    }
+
+    function cancel() {
+      finish(false);
+    }
+
+    acceptBtn.addEventListener("click", accept);
+    cancelBtn.addEventListener("click", cancel);
+  });
 }</script>
 <!-- LISAN Confirmation Modal -->
 <div id="lisanConfirmModal" class="lisan-modal hidden">
