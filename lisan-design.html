@@ -1712,10 +1712,12 @@ async function respondToFriendRequest(requestId, newStatus) {
     return;
   }
 
-  alert(newStatus === "accepted"
-    ? "تم قبول طلب الصداقة."
-    : "تم رفض طلب الصداقة."
-  );
+  await showLisanMessage(
+  newStatus === "accepted"
+    ? "تم قبول طلب الصداقة بنجاح."
+    : "تم رفض طلب الصداقة.",
+  "تحديث طلب الصداقة"
+);
 
   await loadFriendsData();
 }
