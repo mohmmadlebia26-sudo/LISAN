@@ -1245,28 +1245,61 @@ function speakLisanTranslation() {
   window.speechSynthesis.speak(speech);
 }
 
+
 function swapLisanLanguages() {
   const source = document.getElementById("liveLanguage");
   const target = document.getElementById("targetLanguage");
 
-  const oldSource = source.value.split("-")[0];
+  const oldSource = source.value;
   const oldTarget = target.value;
 
   const languageMap = {
     ar: "ar-SA",
+    "ar-SD": "ar-SA",
+    "ar-EG": "ar-EG",
+    "ar-LB": "ar-LB",
+    "ar-IQ": "ar-IQ",
+    "ar-MA": "ar-MA",
+    "ar-DZ": "ar-DZ",
+    "ar-TN": "ar-TN",
+    "ar-YE": "ar-YE",
     en: "en-US",
     fr: "fr-FR",
     de: "de-DE",
-    es: "es-ES"
+    es: "es-ES",
+    "zh-CN": "zh-CN",
+    "zh-TW": "zh-TW",
+    ja: "ja-JP",
+    ko: "ko-KR"
   };
 
-  if (!languageMap[oldTarget]) {
-    alert("لغة المستلم غير مدعومة حالياً.");
+  const sourceToTarget = {
+    "ar-SA": "ar",
+    "ar-SD": "ar-SD",
+    "ar-EG": "ar-EG",
+    "ar-LB": "ar-LB",
+    "ar-IQ": "ar-IQ",
+    "ar-MA": "ar-MA",
+    "ar-DZ": "ar-DZ",
+    "ar-TN": "ar-TN",
+    "ar-YE": "ar-YE",
+    "en-US": "en",
+    "fr-FR": "fr",
+    "de-DE": "de",
+    "es-ES": "es",
+    "zh-CN": "zh-CN",
+    "zh-TW": "zh-TW",
+    "ja-JP": "ja",
+    "ko-KR": "ko"
+  };
+
+  if (!languageMap[oldTarget] || !sourceToTarget[oldSource]) {
+    alert("تعذر تبديل اتجاه هذه اللغة حالياً.");
     return;
   }
 
   source.value = languageMap[oldTarget];
-  target.value = oldSource;
+  target.value = sourceToTarget[oldSource];
 
   document.getElementById("liveResult").textContent =
     "تحدث الآن باللغة الجديدة.";
@@ -1274,6 +1307,7 @@ function swapLisanLanguages() {
   document.getElementById("translatedResult").textContent =
     "ستظهر الترجمة هنا.";
 }
+
 
 let lisanSpeakerMode = "me";
 
