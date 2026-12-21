@@ -1196,6 +1196,31 @@ function swapLisanLanguages() {
   document.getElementById("translatedResult").textContent =
     "ستظهر الترجمة هنا.";
 }
+
+let lisanSpeakerMode = "me";
+
+function selectLisanSpeaker(speaker) {
+  if (speaker !== "me" && speaker !== "other") return;
+
+  if (speaker !== lisanSpeakerMode) {
+    swapLisanLanguages();
+    lisanSpeakerMode = speaker;
+  }
+
+  const status = document.getElementById("speakerStatus");
+
+  if (speaker === "me") {
+    status.textContent = "🎙️ أنت تتحدث الآن";
+  } else {
+    status.textContent = "🎧 الطرف الآخر يتحدث الآن";
+  }
+
+  document.getElementById("liveResult").textContent =
+    "تحدث الآن باللغة المختارة.";
+
+  document.getElementById("translatedResult").textContent =
+    "ستظهر الترجمة هنا.";
+}
 </script>
 </body>
 </html>
