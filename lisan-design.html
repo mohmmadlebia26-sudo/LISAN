@@ -1658,5 +1658,26 @@ async function removeLisanFriend(friendId) {
   alert("تمت إزالة الصديق بنجاح.");
   await loadFriendsData();
 }</script>
-</body>
+<!-- LISAN Confirmation Modal -->
+<div id="lisanConfirmModal" class="lisan-modal hidden">
+  <div class="lisan-modal-content">
+    <div class="lisan-modal-icon">!</div>
+
+    <h3 id="lisanConfirmTitle">تأكيد الإجراء</h3>
+
+    <p id="lisanConfirmMessage">
+      هل أنت متأكد من تنفيذ هذا الإجراء؟
+    </p>
+
+    <div class="lisan-modal-actions">
+      <button id="lisanConfirmCancel" class="lisan-cancel-btn">
+        إلغاء
+      </button>
+
+      <button id="lisanConfirmAccept" class="lisan-danger-btn">
+        تأكيد
+      </button>
+    </div>
+  </div>
+</div></body>
 </html>
