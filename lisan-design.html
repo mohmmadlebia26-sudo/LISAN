@@ -1115,11 +1115,13 @@ async function translateLisanLive() {
 
   if (!text || text === "سيظهر كلامك هنا...") {
     translated.textContent = "تحدث أولاً حتى نترجم كلامك.";
+    lisanProcessing = false;
     return;
   }
 
   if (source === target) {
     translated.textContent = text;
+    speakLisanTranslation();
     return;
   }
 
@@ -1143,11 +1145,18 @@ async function translateLisanLive() {
 
     translated.textContent =
       data.responseData.translatedText;
-speakLisanTranslation();
+
+    speakLisanTranslation();
 
   } catch (error) {
     translated.textContent =
       "تعذّرت الترجمة حالياً. حاول مرة أخرى.";
+
+    lisanProcessing = false;
+
+    if (lisanAutoConversation) {
+      startLisanLive();
+    }
   }
 }
 
