@@ -453,8 +453,10 @@ nav.tabs.bottom-nav button small {
 </select>
 
 
+
 <label for="targetLanguage">لغة المستلم:</label>
 
+<select id="targetLanguage">
   <optgroup label="العربية واللهجات">
     <option value="ar">العربية الفصحى</option>
     <option value="ar-SD">السودانية</option>
@@ -478,6 +480,12 @@ nav.tabs.bottom-nav button small {
     <option value="ja">اليابانية</option>
     <option value="ko">الكورية</option>
   </optgroup>
+</select>
+
+<button type="button" onclick="swapLisanLanguages()">
+  🔄 تبديل اتجاه المحادثة
+</button>
+
 
 <button type="button" onclick="swapLisanLanguages()">
   🔄 تبديل اتجاه المحادثة
