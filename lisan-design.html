@@ -1255,6 +1255,9 @@ function selectLisanSpeaker(speaker) {
 }
 
 function stopLisanLive() {
+  lisanAutoConversation = false;
+  lisanProcessing = false;
+
   if (lisanRecognition && lisanListening) {
     lisanRecognition.stop();
   }
