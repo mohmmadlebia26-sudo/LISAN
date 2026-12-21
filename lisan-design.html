@@ -443,7 +443,19 @@ nav.tabs.bottom-nav button small {
 </select>
 <button type="button" onclick="swapLisanLanguages()">
   🔄 تبديل اتجاه المحادثة
-</button>
+</button><div class="conversation-speakers">
+
+  <button type="button" onclick="selectLisanSpeaker('me')">
+    🎙️ أنا أتحدث
+  </button>
+
+  <button type="button" onclick="selectLisanSpeaker('other')">
+    🎧 الطرف الآخر يتحدث
+  </button>
+
+  <p id="speakerStatus">اختر من سيتحدث</p>
+
+</div>
 
   <button type="button" onclick="startLisanLive()">
     🎙️ ابدأ التحدث
