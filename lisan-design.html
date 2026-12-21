@@ -984,40 +984,65 @@ lisanDB.auth.onAuthStateChange((event,session)=>{
 });
 
 startApp();
+
+let lisanRecognition = null;
+let lisanListening = false;
+
 function startLisanLive() {
   const SpeechRecognition =
     window.SpeechRecognition || window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
-    alert("متصفحك لا يدعم التعرف على الكلام. جرّب Chrome.");
+    alert("المتصفح لا يدعم التعرف على الكلام. استخدم Chrome.");
     return;
   }
 
-  const recognition = new SpeechRecognition();
+  if (lisanListening) return;
 
-  recognition.lang = document.getElementById("liveLanguage").value;
-  recognition.continuous = false;
-  recognition.interimResults = true;
+  if (!lisanRecognition) {
+    lisanRecognition = new SpeechRecognition();
 
-  const result = document.getElementById("liveResult");
+    lisanRecognition.continuous = false;
+    lisanRecognition.interimResults = true;
 
-  result.textContent = "استمع إليك الآن... تحدث.";
+    lisanRecognition.onstart = function () {
+      lisanListening = true;
+      document.getElementById("liveResult").textContent =
+        "🎙️ يستمع إليك الآن...";
+    };
 
-  recognition.onresult = function(event) {
-    let text = "";
+    lisanRecognition.onresult = function (event) {
+      let text = "";
 
-    for (let i = 0; i < event.results.length; i++) {
-      text += event.results[i][0].transcript + " ";
-    }
+      for (let i = 0; i < event.results.length; i++) {
+        text += event.results[i][0].transcript + " ";
+      }
 
-    result.textContent = text;
-  };
+      document.getElementById("liveResult").textContent = text;
+    };
 
-  recognition.onerror = function() {
-    result.textContent = "تعذّر تشغيل الميكروفون. تحقق من إذن الوصول.";
-  };
+    lisanRecognition.onerror = function (event) {
+      document.getElementById("liveResult").textContent =
+        "تعذّر التعرف على الكلام: " + event.error;
+    };
 
-  recognition.start();
+    lisanRecognition.onend = function () {
+      lisanListening = false;
+    };
+  }
+
+  lisanRecognition.lang =
+    document.getElementById("liveLanguage").value;
+
+  try {
+    lisanRecognition.start();
+  } catch (error) {
+    lisanListening = false;
+    document.getElementById("liveResult").textContent =
+      "تعذّر بدء الاستماع. حاول مرة أخرى.";
+  }
+}
+
 }</script>
 </body>
 </html>
