@@ -1114,10 +1114,14 @@ function startLisanLive() {
       const lastResult = event.results[event.results.length - 1];
 
       if (lastResult && lastResult.isFinal && finalText.trim()) {
-        lisanProcessing = true;
-        lisanRecognition.stop();
-        translateLisanLive();
-      }
+  lisanProcessing = true;
+
+  document.getElementById("translatedResult").textContent =
+    "تم التقاط الكلام، جارٍ إرسال الترجمة...";
+
+  lisanRecognition.stop();
+  translateLisanLive();
+}
     };
 
     lisanRecognition.onerror = function (event) {
