@@ -1495,6 +1495,132 @@ async function sendFriendRequest(friendId) {
   }
 
   alert("تم إرسال طلب الصداقة بنجاح.");
-}</script>
+}// =================================
+// LISAN FRIEND REQUESTS
+// =================================
+
+async function loadFriendsData() {
+  if (!currentUser) return;
+
+  const incomingBox = document.getElementById("incomingFriendRequests");
+  const outgoingBox = document.getElementById("outgoingFriendRequests");
+  const friendsBox = document.getElementById("myFriendsList");
+
+  incomingBox.innerHTML = '<p>جارٍ التحميل...</p>';
+  outgoingBox.innerHTML = '<p>جارٍ التحميل...</p>';
+  friendsBox.innerHTML = '<p>جارٍ التحميل...</p>';
+
+  const { data: requests, error } = await lisanDB
+    .from("friend_requests")
+    .select("*")
+    .or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`);
+
+  if (error) {
+    console.error(error);
+    incomingBox.innerHTML = "<p>تعذر تحميل الطلبات.</p>";
+    outgoingBox.innerHTML = "";
+    friendsBox.innerHTML = "";
+    return;
+  }
+
+  const userIds = [...new Set(
+    (requests || []).flatMap(r => [r.requester_id, r.addressee_id])
+      .filter(id => id !== currentUser.id)
+  )];
+
+  let profiles = [];
+
+  if (userIds.length) {
+    const { data, error: profileError } = await lisanDB.rpc(
+      "get_public_profiles_by_ids",
+      { requested_ids: userIds }
+    );
+
+    if (profileError) {
+      console.error(profileError);
+    } else {
+      profiles = data || [];
+    }
+  }
+
+  const profileMap = {};
+  profiles.forEach(p => profileMap[p.id] = p);
+
+  function userCard(user, buttons = "") {
+    const name = escapeLisanText(user?.username || "مستخدم LISAN");
+    const country = escapeLisanText(user?.country || "");
+
+    return `
+      <div class="card">
+        <strong>${name}</strong>
+        <p>${country}</p>
+        ${buttons}
+      </div>
+    `;
+  }
+
+  const incoming = (requests || []).filter(
+    r => r.addressee_id === currentUser.id && r.status === "pending"
+  );
+
+  const outgoing = (requests || []).filter(
+    r => r.requester_id === currentUser.id && r.status === "pending"
+  );
+
+  const accepted = (requests || []).filter(
+    r => r.status === "accepted"
+  );
+
+  incomingBox.innerHTML = incoming.length
+    ? incoming.map(r => userCard(
+        profileMap[r.requester_id],
+        `<button onclick="respondToFriendRequest(${r.id}, 'accepted')">قبول</button>
+         <button onclick="respondToFriendRequest(${r.id}, 'rejected')">رفض</button>`
+      )).join("")
+    : '<p class="muted">لا توجد طلبات واردة.</p>';
+
+  outgoingBox.innerHTML = outgoing.length
+    ? outgoing.map(r => userCard(profileMap[r.addressee_id])).join("")
+    : '<p class="muted">لا توجد طلبات مرسلة.</p>';
+
+  const friendIds = [...new Set(
+    accepted.map(r =>
+      r.requester_id === currentUser.id
+        ? r.addressee_id
+        : r.requester_id
+    )
+  )];
+
+  friendsBox.innerHTML = friendIds.length
+    ? friendIds.map(id => userCard(profileMap[id])).join("")
+    : '<p class="muted">لم تضف أصدقاء بعد.</p>';
+}
+
+
+// قبول أو رفض طلب الصداقة
+async function respondToFriendRequest(requestId, newStatus) {
+  if (!["accepted", "rejected"].includes(newStatus)) return;
+
+  const { error } = await lisanDB
+    .from("friend_requests")
+    .update({ status: newStatus })
+    .eq("id", requestId)
+    .eq("addressee_id", currentUser.id)
+    .eq("status", "pending");
+
+  if (error) {
+    console.error(error);
+    alert("تعذر تحديث طلب الصداقة.");
+    return;
+  }
+
+  alert(newStatus === "accepted"
+    ? "تم قبول طلب الصداقة."
+    : "تم رفض طلب الصداقة."
+  );
+
+  await loadFriendsData();
+}
+</script>
 </body>
 </html>
