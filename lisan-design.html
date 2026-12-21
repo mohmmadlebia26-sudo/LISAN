@@ -1153,7 +1153,7 @@ const targetCode = document.getElementById("targetLanguage").value;
 
 const source = sourceCode.startsWith("ar-")
   ? "ar"
-  : sourceCode;
+  : sourceCode.split("-")[0];
 
 const target = targetCode.startsWith("ar-")
   ? "ar"
