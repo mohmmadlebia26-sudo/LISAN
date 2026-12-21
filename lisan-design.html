@@ -1631,6 +1631,32 @@ async function respondToFriendRequest(requestId, newStatus) {
 
   await loadFriendsData();
 }
-</script>
+// إزالة صديق من LISAN
+async function removeLisanFriend(friendId) {
+  if (!currentUser) return;
+
+  const confirmed = confirm(
+    "هل أنت متأكد أنك تريد إزالة هذا الصديق؟"
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await lisanDB
+    .from("friend_requests")
+    .delete()
+    .eq("status", "accepted")
+    .or(
+      `and(requester_id.eq.${currentUser.id},addressee_id.eq.${friendId}),and(requester_id.eq.${friendId},addressee_id.eq.${currentUser.id})`
+    );
+
+  if (error) {
+    console.error(error);
+    alert("تعذرت إزالة الصديق.");
+    return;
+  }
+
+  alert("تمت إزالة الصديق بنجاح.");
+  await loadFriendsData();
+}</script>
 </body>
 </html>
