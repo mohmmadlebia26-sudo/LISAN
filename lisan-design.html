@@ -1409,6 +1409,92 @@ function stopLisanLive() {
 
   window.speechSynthesis.cancel();
 }
-</script>
+// ===============================
+// LISAN FRIEND SEARCH
+// ===============================
+
+async function searchLisanUsers() {
+  const input = document.getElementById("friendSearchInput");
+  const results = document.getElementById("friendSearchResults");
+
+  const term = input.value.trim();
+
+  if (term.length < 2) {
+    results.innerHTML = '<p class="muted">اكتب حرفين على الأقل للبحث.</p>';
+    return;
+  }
+
+  results.innerHTML = '<p class="muted">جارٍ البحث...</p>';
+
+  const { data, error } = await lisanDB.rpc(
+    "search_public_profiles",
+    { search_term: term }
+  );
+
+  if (error) {
+    console.error(error);
+    results.innerHTML = '<p>تعذر البحث حالياً.</p>';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    results.innerHTML = '<p class="muted">لم نعثر على مستخدمين.</p>';
+    return;
+  }
+
+  results.innerHTML = data.map(user => `
+    <div class="card">
+      <strong>${escapeLisanText(user.username || "مستخدم LISAN")}</strong>
+      <p>${escapeLisanText(user.country || "")}</p>
+      <p>اللغة الأم: ${escapeLisanText(user.native || "غير محددة")}</p>
+      <p>يتعلم: ${escapeLisanText(user.learning || "غير محدد")}</p>
+      <p>${escapeLisanText(user.bio || "")}</p>
+      <button onclick="sendFriendRequest('${user.id}')">
+        إضافة صديق
+      </button>
+    </div>
+  `).join("");
+}
+
+
+// حماية النصوص المعروضة من HTML غير الموثوق
+function escapeLisanText(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+
+// إرسال طلب صداقة
+async function sendFriendRequest(friendId) {
+  if (!currentUser) {
+    alert("يرجى تسجيل الدخول أولاً.");
+    return;
+  }
+
+  const { error } = await lisanDB
+    .from("friend_requests")
+    .insert({
+      requester_id: currentUser.id,
+      addressee_id: friendId,
+      status: "pending"
+    });
+
+  if (error) {
+    console.error(error);
+    alert(
+      error.code === "23505"
+        ? "يوجد طلب صداقة سابق."
+        : "تعذر إرسال الطلب. ربما أرسلت طلباً لهذا المستخدم من قبل."
+    );
+    return;
+  }
+
+  alert("تم إرسال طلب الصداقة بنجاح.");
+}</script>
 </body>
 </html>
