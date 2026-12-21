@@ -1597,7 +1597,12 @@ async function loadFriendsData() {
   )];
 
   friendsBox.innerHTML = friendIds.length
-    ? friendIds.map(id => userCard(profileMap[id])).join("")
+    ? friendIds.map(id => userCard(
+        profileMap[id],
+        `<button onclick="removeLisanFriend('${id}')">
+          إزالة الصديق
+        </button>`
+      )).join("")
     : '<p class="muted">لم تضف أصدقاء بعد.</p>';
 }
 
