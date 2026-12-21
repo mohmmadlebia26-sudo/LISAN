@@ -1157,8 +1157,8 @@ async function translateLisanLive() {
     : sourceCode.split("-")[0];
 
   const target = targetCode.startsWith("ar-")
-    ? "ar"
-    : targetCode.split("-")[0];
+  ? "ar"
+  : targetCode;
 
   if (!text || text === "سيظهر كلامك هنا...") {
     translated.textContent = "تحدث أولاً حتى نترجم كلامك.";
