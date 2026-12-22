@@ -1949,6 +1949,7 @@ async function openPrivateChat(friendId, friendName) {
   await loadPrivateMessages();
 }
 
+
 async function loadPrivateMessages() {
   if (!activeChatFriendId || !currentUser) return;
 
@@ -1974,7 +1975,7 @@ async function loadPrivateMessages() {
     return;
   }
 
-  data.forEach(message => {
+  for (const message of data) {
     const item = document.createElement("div");
     item.style.padding = "10px";
     item.style.margin = "8px 0";
@@ -1985,6 +1986,43 @@ async function loadPrivateMessages() {
     const body = document.createElement("div");
     body.textContent = message.body;
     item.appendChild(body);
+
+    const { data: attachments, error: attachmentError } = await lisanDB
+      .from("message_attachments")
+      .select("*")
+      .eq("message_id", message.id);
+
+    if (!attachmentError && attachments) {
+      for (const file of attachments) {
+        const { data: signed, error: urlError } = await lisanDB.storage
+          .from("lisan-chat-media")
+          .createSignedUrl(file.file_url, 3600);
+
+        if (urlError || !signed) continue;
+
+        let media;
+
+        if (file.file_type.startsWith("image/")) {
+          media = document.createElement("img");
+          media.style.maxWidth = "100%";
+          media.style.borderRadius = "12px";
+        } else if (file.file_type.startsWith("audio/")) {
+          media = document.createElement("audio");
+          media.controls = true;
+        } else if (file.file_type.startsWith("video/")) {
+          media = document.createElement("video");
+          media.controls = true;
+          media.style.maxWidth = "100%";
+        }
+
+        if (media) {
+          media.src = signed.signedUrl;
+          media.style.display = "block";
+          media.style.marginTop = "10px";
+          item.appendChild(media);
+        }
+      }
+    }
 
     const time = document.createElement("small");
     time.textContent = new Date(message.created_at).toLocaleString();
@@ -2002,16 +2040,17 @@ async function loadPrivateMessages() {
       message.recipient_id === currentUser.id &&
       !message.read_at
     ) {
-      lisanDB.from("messages")
+      await lisanDB.from("messages")
         .update({ read_at: new Date().toISOString() })
         .eq("id", message.id)
         .eq("recipient_id", currentUser.id)
         .is("read_at", null);
     }
-  });
+  }
 
   box.scrollTop = box.scrollHeight;
 }
+
 
 async function sendPrivateMessage() {
   if (!currentUser || !activeChatFriendId) {
