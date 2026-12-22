@@ -1788,7 +1788,29 @@ friendsBox.innerHTML = "";
     )
   )];
 
-  friendsBox.innerHTML = friendIds.length
+  
+document.getElementById("friendsCount").textContent =
+  friendIds.length ? `(${friendIds.length})` : "(0)";
+
+friendsBox.innerHTML = friendIds.length
+  ? friendIds.map(id => {
+      const user = profileMap[id];
+      const chatName = encodeURIComponent(
+        user?.username || "مستخدم LISAN"
+      );
+
+      return userCard(
+        user,
+        `<button onclick="showPage('messages'); openPrivateChat('${id}', decodeURIComponent('${chatName}'))">
+          💬 مراسلة
+        </button>
+        <button onclick="removeLisanFriend('${id}')">
+          إلغاء الصداقة
+        </button>`
+      );
+    }).join("")
+  : '<p class="muted">لم تضف أصدقاء بعد.</p>';
+
     ? friendIds.map(id => userCard(
         profileMap[id],
         `<button onclick="removeLisanFriend('${id}')">
