@@ -734,41 +734,48 @@ nav.tabs.bottom-nav button small {
       <p id="profileMessage" class="muted"></p>
     </section>
 
-    <section id="friendsPage" class="page card hidden">
+    
+<section id="friendsPage" class="page hidden">
 
-  <h2>الأصدقاء</h2>
-  <p class="muted">ابحث عن أشخاص من جميع أنحاء العالم وتواصل معهم.</p>
+  <div class="friends-header">
+    <h2>الأصدقاء</h2>
+    <p class="muted">تواصل مع أصدقائك حول العالم.</p>
+  </div>
 
   <div class="card">
-    <h3>ابحث عن أصدقاء جدد</h3>
-
+    <h3>اكتشف أشخاصاً جدد</h3>
     <input
       type="text"
       id="friendSearchInput"
       placeholder="ابحث بالاسم أو الدولة أو اللغة..."
       oninput="searchLisanUsers()">
-
     <div id="friendSearchResults"></div>
   </div>
 
   <div class="card">
     <h3>طلبات الصداقة الواردة</h3>
     <div id="incomingFriendRequests">
-      <p class="muted">لا توجد طلبات معروضة حالياً.</p>
+      <p class="muted">لا توجد طلبات حالياً.</p>
     </div>
   </div>
 
   <div class="card">
-    <h3>طلبات الصداقة المرسلة</h3>
+    <h3>الطلبات المرسلة</h3>
     <div id="outgoingFriendRequests"></div>
   </div>
 
   <div class="card">
-    <h3>أصدقائي</h3>
-    <div id="myFriendsList"></div>
+    <div class="friends-list-heading">
+      <h3>أصدقائي</h3>
+      <span id="friendsCount"></span>
+    </div>
+    <div id="myFriendsList">
+      <p class="muted">جارٍ تحميل الأصدقاء...</p>
+    </div>
   </div>
 
 </section>
+
 
     
 <section id="messagesPage" class="page card hidden">
