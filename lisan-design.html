@@ -822,63 +822,74 @@ nav.tabs.bottom-nav button small {
 
 
     
-<section id="messagesPage" class="page card hidden">
 
-  <h2>رسائل LISAN</h2>
-  <p class="muted">تواصل مع أصدقائك حول العالم.</p>
+<section id="messagesPage" class="page hidden">
 
-  <div class="card">
-    <h3>أصدقائي</h3>
-    <div id="messageFriendsList">
-      <p class="muted">جارٍ تحميل الأصدقاء...</p>
+  <div class="chat-layout">
+
+    <div class="chat-topbar">
+      <h2>محادثات LISAN</h2>
+      <p class="muted">تواصل مع العالم بلا حدود.</p>
     </div>
+
+    <div class="chat-contacts card">
+      <h3>المحادثات</h3>
+      <div id="messageFriendsList">
+        <p class="muted">جارٍ تحميل المحادثات...</p>
+      </div>
+    </div>
+
+    <div class="private-chat card" id="privateChatPanel">
+
+      <div class="private-chat-header" id="privateChatHeader">
+        <div>
+          <h3 id="chatFriendName">اختر محادثة</h3>
+          <p class="muted" id="chatFriendInfo">
+            محادثاتك الخاصة على LISAN
+          </p>
+        </div>
+      </div>
+
+      <div id="privateMessagesList" class="chat-messages">
+        <p class="muted">اختر صديقاً لبدء المحادثة.</p>
+      </div>
+
+      <div id="privateMessageComposer" class="chat-composer">
+
+        <div id="chatMediaPreview"></div>
+
+        <div class="chat-input-row">
+
+          <button type="button" id="attachMediaBtn"
+            title="إرفاق وسائط">
+            📎
+          </button>
+
+          <textarea
+            id="privateMessageInput"
+            placeholder="اكتب رسالتك..."
+            rows="1"></textarea>
+
+          <button type="button"
+            id="sendPrivateMessageBtn"
+            onclick="sendPrivateMessage()">
+            إرسال
+          </button>
+
+        </div>
+
+        <button type="button"
+          id="sendMediaBtn"
+          onclick="sendChatMedia()">
+          إرسال المرفق
+        </button>
+
+      </div>
+    </div>
+
   </div>
-
-  <div class="card" id="privateChatPanel">
-    <div id="privateChatHeader">
-      <h3 id="chatFriendName">اختر صديقاً لبدء المحادثة</h3>
-      <p class="muted" id="chatFriendInfo"></p>
-    </div>
-
-    <div id="privateMessagesList">
-      <p class="muted">ستظهر رسائلك هنا.</p>
-    </div>
-
-    
-<div id="privateMessageComposer">
-
-  
-
-  
-<button type="button" id="attachMediaBtn">
-  📎 إرفاق صورة أو صوت أو فيديو
-</button>
-
-
-  <div id="chatMediaPreview"></div>
-
-  <textarea
-    id="privateMessageInput"
-    placeholder="اكتب رسالتك..."
-    rows="2"></textarea>
-
-  <button type="button"
-    id="sendPrivateMessageBtn"
-    onclick="sendPrivateMessage()">
-    إرسال
-  </button>
-
-  <button type="button"
-    id="sendMediaBtn"
-    onclick="sendChatMedia()">
-    إرسال المرفق
-  </button>
-
-</div>
-
-  </div>
-
 </section>
+
 <input
   type="file"
   id="chatMediaInput"
