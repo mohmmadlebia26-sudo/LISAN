@@ -1969,13 +1969,7 @@ friendsBox.innerHTML = friendIds.length
     }).join("")
   : '<p class="muted">لم تضف أصدقاء بعد.</p>';
 
-    ? friendIds.map(id => userCard(
-        profileMap[id],
-        `<button onclick="removeLisanFriend('${id}')">
-          إزالة الصديق
-        </button>`
-      )).join("")
-    : '<p class="muted">لم تضف أصدقاء بعد.</p>';
+    
 }
 
 
