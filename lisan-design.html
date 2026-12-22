@@ -2193,6 +2193,11 @@ document.getElementById("attachMediaBtn").addEventListener("click", function(eve
   event.stopPropagation();
   document.getElementById("chatMediaInput").click();
 });
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden && currentPageName === "messages") {
+    showPage("messages");
+  }
+});
 </script>
 <!-- LISAN Confirmation Modal -->
 <div id="lisanConfirmModal" class="lisan-modal hidden">
