@@ -770,10 +770,44 @@ nav.tabs.bottom-nav button small {
 
 </section>
 
-    <section id="messagesPage" class="page card hidden">
-      <h2>الرسائل</h2>
-      <p class="muted">سنجهز المحادثات الخاصة والترجمة في مرحلة الرسائل.</p>
-    </section>
+    
+<section id="messagesPage" class="page card hidden">
+
+  <h2>رسائل LISAN</h2>
+  <p class="muted">تواصل مع أصدقائك حول العالم.</p>
+
+  <div class="card">
+    <h3>أصدقائي</h3>
+    <div id="messageFriendsList">
+      <p class="muted">جارٍ تحميل الأصدقاء...</p>
+    </div>
+  </div>
+
+  <div class="card" id="privateChatPanel">
+    <div id="privateChatHeader">
+      <h3 id="chatFriendName">اختر صديقاً لبدء المحادثة</h3>
+      <p class="muted" id="chatFriendInfo"></p>
+    </div>
+
+    <div id="privateMessagesList">
+      <p class="muted">ستظهر رسائلك هنا.</p>
+    </div>
+
+    <div id="privateMessageComposer">
+      <textarea
+        id="privateMessageInput"
+        placeholder="اكتب رسالتك..."
+        rows="2"></textarea>
+
+      <button type="button" id="sendPrivateMessageBtn"
+        onclick="sendPrivateMessage()">
+        إرسال
+      </button>
+    </div>
+  </div>
+
+</section>
+
 
     <section id="notificationsPage" class="page card hidden">
       <h2>الإشعارات</h2>
