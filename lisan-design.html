@@ -786,96 +786,110 @@ nav.tabs.bottom-nav button small {
       <p class="muted">ستظهر هنا منشورات الأصدقاء والمجتمع بعد تجهيز نظام المنشورات وقاعدة بياناته.</p>
     </section>
 
-    <section id="profilePage" class="page card hidden">
-      <h2>ملفي الشخصي</h2>
+    
+<section id="profilePage" class="page card hidden">
 
-<div style="text-align:center;margin:20px 0">
-  <div style="position:relative;display:inline-block">
-    <img id="avatarPreview"
-         src="https://placehold.co/130x130?text=LISAN"
-         style="width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid #f2bd43">
+  <div style="border-radius:18px;overflow:hidden;background:#172554;color:white">
 
-    <label for="avatarFile"
-      style="position:absolute;bottom:5px;right:0;
-      width:38px;height:38px;border-radius:50%;
-      background:#f2bd43;color:#101d3a;
-      border:3px solid white;font-size:26px;
-      font-weight:bold;display:flex;
-      align-items:center;justify-content:center;
-      cursor:pointer">+</label>
+    <div style="height:135px;background:linear-gradient(120deg,#172554,#3157D5);display:flex;align-items:center;justify-content:center">
+      <h2 style="color:white">ملفي الشخصي</h2>
+    </div>
+
+    <div style="text-align:center;padding:0 15px 22px">
+
+      <div style="margin-top:-55px;position:relative;display:inline-block">
+        <img id="avatarPreview"
+          src="https://placehold.co/130x130?text=LISAN"
+          style="width:130px;height:130px;border-radius:50%;object-fit:cover;border:5px solid white;background:white">
+
+        <label for="avatarFile"
+          style="position:absolute;bottom:5px;right:0;width:38px;height:38px;border-radius:50%;background:#f2bd43;color:#172554;border:3px solid white;font-size:25px;font-weight:bold;display:flex;align-items:center;justify-content:center;cursor:pointer">+</label>
+      </div>
+
+      <input type="file" id="avatarFile" accept="image/*"
+        style="display:none" onchange="uploadAvatar()">
+
+      <p id="avatarMessage" style="color:white"></p>
+
+      <button type="button" onclick="uploadAvatar()">تغيير الصورة الشخصية</button>
+
+      <p style="color:#e2e8f0">LISAN · Your Language, Your World</p>
+    </div>
   </div>
 
-  <input type="file" id="avatarFile"
-         accept="image/*"
-         style="display:none"
-         onchange="uploadAvatar()">
+  <div style="padding:18px 5px">
 
-  <p id="avatarMessage" class="muted"></p>
-</div>
-  
-       style="width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid #f2bd43">
+    <h3>المعلومات الشخصية</h3>
 
-  
+    <label>الاسم واسم المستخدم</label>
+    <input id="username" placeholder="اكتب اسمك">
 
-  <button onclick="uploadAvatar()">تغيير الصورة الشخصية</button>
-  
-      <label>الاسم واسم المستخدم</label>
-      <input id="username" placeholder="اكتب اسمك">
-      <label>البلد</label>
-      <input id="country" placeholder="بلدك">
-      <div class="grid">
-        <div>
-          <label>لغتي الأم</label>
-          <select id="native">
-  <option value="">اختر لغتك الأم</option>
-  <option>العربية</option>
-  <option>English - الإنجليزية</option>
-  <option>Français - الفرنسية</option>
-  <option>Español - الإسبانية</option>
-  <option>Deutsch - الألمانية</option>
-  <option>中文 - الصينية</option>
-  <option>हिन्दी - الهندية</option>
-  <option>Português - البرتغالية</option>
-  <option>Русский - الروسية</option>
-  <option>日本語 - اليابانية</option>
-  <option>한국어 - الكورية</option>
-  <option>Türkçe - التركية</option>
-  <option>Italiano - الإيطالية</option>
-  <option>বাংলা - البنغالية</option>
-  <option>اردو - الأوردية</option>
-  <option>فارسی - الفارسية</option>
-  <option>Swahili - السواحيلية</option>
-</select>
-        </div>
-        <div>
-          <label>اللغة التي أتعلمها</label>
-          <select id="learning">
-  <option value="">اختر اللغة التي تريد تعلمها</option>
-  <option>العربية</option>
-  <option>English - الإنجليزية</option>
-  <option>Français - الفرنسية</option>
-  <option>Español - الإسبانية</option>
-  <option>Deutsch - الألمانية</option>
-  <option>中文 - الصينية</option>
-  <option>हिन्दी - الهندية</option>
-  <option>Português - البرتغالية</option>
-  <option>Русский - الروسية</option>
-  <option>日本語 - اليابانية</option>
-  <option>한국어 - الكورية</option>
-  <option>Türkçe - التركية</option>
-  <option>Italiano - الإيطالية</option>
-  <option>বাংলা - البنغالية</option>
-  <option>اردو - الأوردية</option>
-  <option>فارسی - الفارسية</option>
-  <option>Swahili - السواحيلية</option>
-</select>
-        </div>
+    <label>البلد</label>
+    <input id="country" placeholder="بلدك">
+
+    <div class="grid">
+      <div>
+        <label>لغتي الأم</label>
+        <select id="native">
+          <option value="">اختر لغتك الأم</option>
+          <option>العربية</option>
+          <option>English - الإنجليزية</option>
+          <option>Français - الفرنسية</option>
+          <option>Español - الإسبانية</option>
+          <option>Deutsch - الألمانية</option>
+          <option>中文 - الصينية</option>
+          <option>हिन्दी - الهندية</option>
+          <option>Português - البرتغالية</option>
+          <option>Русский - الروسية</option>
+          <option>日本語 - اليابانية</option>
+          <option>한국어 - الكورية</option>
+          <option>Türkçe - التركية</option>
+          <option>Italiano - الإيطالية</option>
+          <option>বাংলা - البنغالية</option>
+          <option>اردو - الأوردية</option>
+          <option>فارسی - الفارسية</option>
+          <option>Swahili - السواحيلية</option>
+        </select>
       </div>
-      <label>نبذة عني</label>
-      <textarea id="bio" placeholder="اكتب نبذة قصيرة عن نفسك"></textarea>
-      <button onclick="saveProfile()">حفظ الملف الشخصي</button>
-      <p id="profileMessage" class="muted"></p>
-    </section>
+
+      <div>
+        <label>اللغة التي أتعلمها</label>
+        <select id="learning">
+          <option value="">اختر اللغة التي تريد تعلمها</option>
+          <option>العربية</option>
+          <option>English - الإنجليزية</option>
+          <option>Français - الفرنسية</option>
+          <option>Español - الإسبانية</option>
+          <option>Deutsch - الألمانية</option>
+          <option>中文 - الصينية</option>
+          <option>हिन्दी - الهندية</option>
+          <option>Português - البرتغالية</option>
+          <option>Русский - الروسية</option>
+          <option>日本語 - اليابانية</option>
+          <option>한국어 - الكورية</option>
+          <option>Türkçe - التركية</option>
+          <option>Italiano - الإيطالية</option>
+          <option>বাংলা - البنغالية</option>
+          <option>اردو - الأوردية</option>
+          <option>فارسی - الفارسية</option>
+          <option>Swahili - السواحيلية</option>
+        </select>
+      </div>
+    </div>
+
+    <label>نبذة عني</label>
+    <textarea id="bio" placeholder="اكتب نبذة قصيرة عن نفسك"></textarea>
+
+    <button type="button" onclick="saveProfile()"
+      style="width:100%;margin-top:15px">
+      حفظ الملف الشخصي
+    </button>
+
+    <p id="profileMessage" class="muted"></p>
+
+  </div>
+</section>
+
 
     
 <section id="friendsPage" class="page hidden">
