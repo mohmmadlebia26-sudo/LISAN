@@ -1374,6 +1374,40 @@ card.appendChild(commentsArea); list.appendChild(card);
   }
 }
 
+
+async function loadProfileStats() {
+  if (!currentUser) return;
+
+  const postsCount = document.getElementById("profilePostsCount");
+  const friendsCount = document.getElementById("profileFriendsCount");
+
+  const { count: posts, error: postsError } = await lisanDB
+    .from("posts")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", currentUser.id);
+
+  if (!postsError) {
+    postsCount.textContent = posts ?? 0;
+  }
+
+  const { data: requests, error: friendsError } = await lisanDB
+    .from("friend_requests")
+    .select("requester_id,addressee_id")
+    .eq("status", "accepted")
+    .or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`);
+
+  if (!friendsError) {
+    const friends = new Set(
+      (requests || []).map(r =>
+        r.requester_id === currentUser.id
+          ? r.addressee_id
+          : r.requester_id
+      )
+    );
+
+    friendsCount.textContent = friends.size;
+  }
+}
 async function saveProfile(){
   if(!currentUser)return;
 
