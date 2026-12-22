@@ -804,10 +804,12 @@ nav.tabs.bottom-nav button small {
     hidden
     onchange="showSelectedMedia(); event.stopPropagation();">
 
-  <button type="button"
-    onclick="document.getElementById('chatMediaInput').click()">
-    📎 إرفاق صورة أو صوت أو فيديو
-  </button>
+  
+<button type="button"
+  onclick="event.preventDefault(); event.stopPropagation(); document.getElementById('chatMediaInput').click()">
+  📎 إرفاق صورة أو صوت أو فيديو
+</button>
+
 
   <div id="chatMediaPreview"></div>
 
