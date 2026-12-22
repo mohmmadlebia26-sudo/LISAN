@@ -793,17 +793,43 @@ nav.tabs.bottom-nav button small {
       <p class="muted">ستظهر رسائلك هنا.</p>
     </div>
 
-    <div id="privateMessageComposer">
-      <textarea
-        id="privateMessageInput"
-        placeholder="اكتب رسالتك..."
-        rows="2"></textarea>
+    
+<div id="privateMessageComposer">
 
-      <button type="button" id="sendPrivateMessageBtn"
-        onclick="sendPrivateMessage()">
-        إرسال
-      </button>
-    </div>
+  <input
+    type="file"
+    id="chatMediaInput"
+    accept="image/*,audio/*,video/*"
+    multiple
+    hidden
+    onchange="showSelectedMedia()">
+
+  <button type="button"
+    onclick="document.getElementById('chatMediaInput').click()">
+    📎 إرفاق صورة أو صوت أو فيديو
+  </button>
+
+  <div id="chatMediaPreview"></div>
+
+  <textarea
+    id="privateMessageInput"
+    placeholder="اكتب رسالتك..."
+    rows="2"></textarea>
+
+  <button type="button"
+    id="sendPrivateMessageBtn"
+    onclick="sendPrivateMessage()">
+    إرسال
+  </button>
+
+  <button type="button"
+    id="sendMediaBtn"
+    onclick="sendChatMedia()">
+    إرسال المرفق
+  </button>
+
+</div>
+
   </div>
 
 </section>
