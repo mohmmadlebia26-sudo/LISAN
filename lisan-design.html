@@ -881,18 +881,23 @@ function updateApp(session){
   loadPosts();}
 }
 
-function showPage(name){
-  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
 
-  document.getElementById(name+"Page").classList.remove("hidden");
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p =>
+    p.classList.add("hidden")
+  );
+
+  document.getElementById(name + "Page").classList.remove("hidden");
 
   if(name === "friends"){
     loadFriendsData();
-if(name === "messages"){
-  loadMessageFriends();
-}
+  }
+
+  if(name === "messages"){
+    loadMessageFriends();
   }
 }
+
 
 async function loadProfile(){
   if(!currentUser)return;
