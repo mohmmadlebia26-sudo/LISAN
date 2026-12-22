@@ -2044,6 +2044,102 @@ async function sendPrivateMessage() {
   await loadPrivateMessages();
 }
 
+
+function showSelectedMedia() {
+  const input = document.getElementById("chatMediaInput");
+  const preview = document.getElementById("chatMediaPreview");
+
+  preview.textContent = "";
+
+  Array.from(input.files || []).forEach(file => {
+    const item = document.createElement("p");
+    item.textContent = "📎 " + file.name;
+    preview.appendChild(item);
+  });
+}
+
+async function sendChatMedia() {
+  if (!currentUser || !activeChatFriendId) {
+    await showLisanMessage("اختر صديقاً أولاً.");
+    return;
+  }
+
+  const input = document.getElementById("chatMediaInput");
+  const files = Array.from(input.files || []);
+  const button = document.getElementById("sendMediaBtn");
+
+  if (!files.length) {
+    await showLisanMessage("اختر ملفاً أولاً.");
+    return;
+  }
+
+  if (files.some(file =>
+    !["image/", "audio/", "video/"].some(type =>
+      file.type.startsWith(type)
+    )
+  )) {
+    await showLisanMessage("يمكن إرسال الصور والصوتيات والفيديوهات فقط.");
+    return;
+  }
+
+  if (files.some(file => file.size > 50 * 1024 * 1024)) {
+    await showLisanMessage("حجم الملف يجب ألا يتجاوز 50 ميجابايت.");
+    return;
+  }
+
+  button.disabled = true;
+
+  try {
+    for (const file of files) {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const filePath = `${currentUser.id}/${Date.now()}-${safeName}`;
+
+      const { error: uploadError } = await lisanDB.storage
+        .from("lisan-chat-media")
+        .upload(filePath, file, {
+          contentType: file.type
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: message, error: messageError } = await lisanDB
+        .from("messages")
+        .insert({
+          sender_id: currentUser.id,
+          recipient_id: activeChatFriendId,
+          body: "📎 " + file.name
+        })
+        .select("id")
+        .single();
+
+      if (messageError) throw messageError;
+
+      const { error: attachmentError } = await lisanDB
+        .from("message_attachments")
+        .insert({
+          message_id: message.id,
+          owner_id: currentUser.id,
+          file_url: filePath,
+          file_name: file.name,
+          file_type: file.type
+        });
+
+      if (attachmentError) throw attachmentError;
+    }
+
+    input.value = "";
+    document.getElementById("chatMediaPreview").textContent = "";
+
+    await loadPrivateMessages();
+    await showLisanMessage("تم إرسال المرفقات بنجاح.");
+
+  } catch (error) {
+    console.error(error);
+    await showLisanMessage("تعذر إرسال أحد الملفات. تحقق من الاتصال وحاول مجدداً.");
+  } finally {
+    button.disabled = false;
+  }
+}
 </script>
 <!-- LISAN Confirmation Modal -->
 <div id="lisanConfirmModal" class="lisan-modal hidden">
