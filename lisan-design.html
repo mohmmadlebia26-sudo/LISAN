@@ -1432,6 +1432,12 @@ async function loadProfileStats() {
     friendsCount.textContent = friends.size;
   }
 }
+
+function showProfileTab(tab) {
+  document.getElementById("profilePostsTab").classList.toggle("hidden", tab !== "posts");
+  document.getElementById("profilePhotosTab").classList.toggle("hidden", tab !== "photos");
+  document.getElementById("profileInfoTab").classList.toggle("hidden", tab !== "info");
+}
 async function saveProfile(){
   if(!currentUser)return;
 
