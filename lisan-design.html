@@ -2180,6 +2180,11 @@ async function sendChatMedia() {
     button.disabled = false;
   }
 }
+document.getElementById("attachMediaBtn").addEventListener("click", function(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  document.getElementById("chatMediaInput").click();
+});
 </script>
 <!-- LISAN Confirmation Modal -->
 <div id="lisanConfirmModal" class="lisan-modal hidden">
