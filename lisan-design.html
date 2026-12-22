@@ -1433,6 +1433,56 @@ async function loadProfileStats() {
   }
 }
 
+
+async function loadMyProfilePosts() {
+  const container = document.getElementById("profilePostsContent");
+
+  if (!currentUser) return;
+
+  container.textContent = "جارٍ تحميل منشوراتك...";
+
+  const { data: posts, error } = await lisanDB
+    .from("posts")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "تعذر تحميل المنشورات.";
+    console.log(error.message);
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!posts || posts.length === 0) {
+    container.textContent = "لم تنشر أي منشور حتى الآن.";
+    return;
+  }
+
+  posts.forEach(post => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const content = document.createElement("p");
+    content.textContent = post.body || "";
+    card.appendChild(content);
+
+    if (post.image_url) {
+      const img = document.createElement("img");
+      img.src = post.image_url;
+      img.style.cssText = "width:100%;max-height:350px;object-fit:contain;border-radius:12px";
+      card.appendChild(img);
+    }
+
+    const date = document.createElement("small");
+    date.className = "muted";
+    date.textContent = new Date(post.created_at).toLocaleString();
+    card.appendChild(date);
+
+    container.appendChild(card);
+  });
+}
 function showProfileTab(tab) {
   document.getElementById("profilePostsTab").classList.toggle("hidden", tab !== "posts");
   document.getElementById("profilePhotosTab").classList.toggle("hidden", tab !== "photos");
