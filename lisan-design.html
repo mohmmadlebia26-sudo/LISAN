@@ -802,7 +802,7 @@ nav.tabs.bottom-nav button small {
     accept="image/*,audio/*,video/*"
     multiple
     hidden
-    onchange="showSelectedMedia()">
+    onchange="showSelectedMedia(); event.stopPropagation();">
 
   <button type="button"
     onclick="document.getElementById('chatMediaInput').click()">
