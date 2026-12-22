@@ -910,22 +910,29 @@ function updateApp(session){
 }
 
 
-function showPage(name){
+let currentPageName = "home";
+
+function showPage(name) {
+  currentPageName = name;
+
   document.querySelectorAll(".page").forEach(p =>
     p.classList.add("hidden")
   );
 
-  document.getElementById(name + "Page").classList.remove("hidden");
+  const page = document.getElementById(name + "Page");
 
-  if(name === "friends"){
+  if (page) {
+    page.classList.remove("hidden");
+  }
+
+  if (name === "friends") {
     loadFriendsData();
   }
 
-  if(name === "messages"){
+  if (name === "messages") {
     loadMessageFriends();
   }
 }
-
 
 async function loadProfile(){
   if(!currentUser)return;
