@@ -1854,7 +1854,163 @@ function showLisanMessage(message, title = "إشعار من LISAN") {
 
     acceptBtn.addEventListener("click", finish);
   });
-}</script>
+}
+let activeChatFriendId = null;
+
+async function loadMessageFriends() {
+  if (!currentUser) return;
+
+  const box = document.getElementById("messageFriendsList");
+
+  const { data, error } = await lisanDB
+    .from("friend_requests")
+    .select("requester_id, addressee_id")
+    .eq("status", "accepted")
+    .or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`);
+
+  if (error) {
+    box.textContent = "تعذر تحميل الأصدقاء.";
+    return;
+  }
+
+  const friendIds = [...new Set((data || []).map(f =>
+    f.requester_id === currentUser.id
+      ? f.addressee_id : f.requester_id
+  ))];
+
+  if (!friendIds.length) {
+    box.textContent = "ليس لديك أصدقاء بعد.";
+    return;
+  }
+
+  const { data: profiles, error: profileError } = await lisanDB
+    .rpc("get_public_profiles_by_ids", { requested_ids: friendIds });
+
+  if (profileError) {
+    box.textContent = "تعذر تحميل بيانات الأصدقاء.";
+    return;
+  }
+
+  box.innerHTML = "";
+
+  (profiles || []).forEach(friend => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = friend.username || "مستخدم LISAN";
+    button.style.margin = "5px";
+    button.onclick = () => openPrivateChat(friend.id, friend.username);
+    box.appendChild(button);
+  });
+}
+
+async function openPrivateChat(friendId, friendName) {
+  activeChatFriendId = friendId;
+
+  document.getElementById("chatFriendName").textContent =
+    friendName || "محادثة خاصة";
+
+  document.getElementById("chatFriendInfo").textContent =
+    "محادثة خاصة بينك وبين صديقك";
+
+  await loadPrivateMessages();
+}
+
+async function loadPrivateMessages() {
+  if (!activeChatFriendId || !currentUser) return;
+
+  const box = document.getElementById("privateMessagesList");
+
+  const { data, error } = await lisanDB
+    .from("messages")
+    .select("*")
+    .or(
+      `and(sender_id.eq.${currentUser.id},recipient_id.eq.${activeChatFriendId}),and(sender_id.eq.${activeChatFriendId},recipient_id.eq.${currentUser.id})`
+    )
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    box.textContent = "تعذر تحميل الرسائل.";
+    return;
+  }
+
+  box.innerHTML = "";
+
+  if (!data || !data.length) {
+    box.textContent = "ابدأ المحادثة بإرسال أول رسالة.";
+    return;
+  }
+
+  data.forEach(message => {
+    const item = document.createElement("div");
+    item.style.padding = "10px";
+    item.style.margin = "8px 0";
+    item.style.borderRadius = "12px";
+    item.style.background =
+      message.sender_id === currentUser.id ? "#e8efff" : "#f1f5f9";
+
+    const body = document.createElement("div");
+    body.textContent = message.body;
+    item.appendChild(body);
+
+    const time = document.createElement("small");
+    time.textContent = new Date(message.created_at).toLocaleString();
+    item.appendChild(time);
+
+    if (message.sender_id === currentUser.id) {
+      const status = document.createElement("small");
+      status.textContent = message.read_at ? " • تمت القراءة" : " • أُرسلت";
+      item.appendChild(status);
+    }
+
+    box.appendChild(item);
+
+    if (
+      message.recipient_id === currentUser.id &&
+      !message.read_at
+    ) {
+      lisanDB.from("messages")
+        .update({ read_at: new Date().toISOString() })
+        .eq("id", message.id)
+        .eq("recipient_id", currentUser.id)
+        .is("read_at", null);
+    }
+  });
+
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendPrivateMessage() {
+  if (!currentUser || !activeChatFriendId) {
+    await showLisanMessage("اختر صديقاً أولاً.");
+    return;
+  }
+
+  const input = document.getElementById("privateMessageInput");
+  const body = input.value.trim();
+
+  if (!body) return;
+
+  const button = document.getElementById("sendPrivateMessageBtn");
+  button.disabled = true;
+
+  const { error } = await lisanDB.from("messages").insert({
+    sender_id: currentUser.id,
+    recipient_id: activeChatFriendId,
+    body: body
+  });
+
+  button.disabled = false;
+
+  if (error) {
+    await showLisanMessage("تعذر إرسال الرسالة. حاول مرة أخرى.");
+    return;
+  }
+
+  input.value = "";
+  await loadPrivateMessages();
+}
+
+</script>
 <!-- LISAN Confirmation Modal -->
 <div id="lisanConfirmModal" class="lisan-modal hidden">
   <div class="lisan-modal-content">
