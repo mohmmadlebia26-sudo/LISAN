@@ -897,20 +897,28 @@ async function logout(){
   updateApp(null);
 }
 
-function updateApp(session){
-  currentUser=session?.user||null;
-  document.getElementById("authSection").classList.toggle("hidden",!!currentUser);
-  document.getElementById("appSection").classList.toggle("hidden",!currentUser);
-  document.getElementById("logoutBtn").classList.toggle("hidden",!currentUser);
-  if(currentUser){
-    document.getElementById("userEmail").textContent=currentUser.email||"";
-    showPage("home");
+
+function updateApp(session) {
+  const wasLoggedIn = !!currentUser;
+
+  currentUser = session?.user || null;
+
+  document.getElementById("authSection").classList.toggle("hidden", !!currentUser);
+  document.getElementById("appSection").classList.toggle("hidden", !currentUser);
+  document.getElementById("logoutBtn").classList.toggle("hidden", !currentUser);
+
+  if (currentUser) {
+    document.getElementById("userEmail").textContent = currentUser.email || "";
+
+    if (!wasLoggedIn) {
+      showPage("home");
+    }
+
     loadProfile();
-  loadPosts();}
+    loadPosts();
+  }
 }
 
-
-let currentPageName = "home";
 
 function showPage(name) {
   currentPageName = name;
