@@ -1981,10 +1981,12 @@ function showLisanMessage(message, title = "إشعار من LISAN") {
 }
 let activeChatFriendId = null;
 
+
 async function loadMessageFriends() {
   if (!currentUser) return;
 
   const box = document.getElementById("messageFriendsList");
+  box.innerHTML = '<p class="muted">جارٍ تحميل المحادثات...</p>';
 
   const { data, error } = await lisanDB
     .from("friend_requests")
@@ -2018,14 +2020,27 @@ async function loadMessageFriends() {
   box.innerHTML = "";
 
   (profiles || []).forEach(friend => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = friend.username || "مستخدم LISAN";
-    button.style.margin = "5px";
-    button.onclick = () => openPrivateChat(friend.id, friend.username);
-    box.appendChild(button);
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "lisan-chat-friend";
+
+    const avatar = document.createElement("img");
+    avatar.className = "lisan-chat-avatar";
+    avatar.src = friend.avatar_url || "https://placehold.co/100x100?text=L";
+    avatar.alt = "";
+
+    const name = document.createElement("span");
+    name.textContent = friend.username || "مستخدم LISAN";
+
+    card.appendChild(avatar);
+    card.appendChild(name);
+
+    card.onclick = () => openPrivateChat(friend.id, friend.username);
+
+    box.appendChild(card);
   });
 }
+
 
 async function openPrivateChat(friendId, friendName) {
   activeChatFriendId = friendId;
