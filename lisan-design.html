@@ -2670,7 +2670,69 @@ function initLisanMap() {
     "top-left"
   );
 }
+let lisanSatelliteMode = false;
 
+function toggleLisanSatellite() {
+
+  if (!lisanMap) {
+    return;
+  }
+
+  if (!lisanMap.isStyleLoaded()) {
+    lisanMap.once("load", toggleLisanSatellite);
+    return;
+  }
+
+  if (!lisanMap.getSource("lisan-satellite")) {
+
+    lisanMap.addSource("lisan-satellite", {
+      type: "raster",
+      tiles: [
+        "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+      ],
+      tileSize: 256,
+      attribution:
+        "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+    });
+
+    const layers = lisanMap.getStyle().layers || [];
+
+    const firstSymbol = layers.find(
+      layer => layer.type === "symbol"
+    );
+
+    const satelliteLayer = {
+      id: "lisan-satellite-layer",
+      type: "raster",
+      source: "lisan-satellite",
+      layout: {
+        visibility: "none"
+      }
+    };
+
+    if (firstSymbol) {
+      lisanMap.addLayer(satelliteLayer, firstSymbol.id);
+    } else {
+      lisanMap.addLayer(satelliteLayer);
+    }
+  }
+
+  lisanSatelliteMode = !lisanSatelliteMode;
+
+  lisanMap.setLayoutProperty(
+    "lisan-satellite-layer",
+    "visibility",
+    lisanSatelliteMode ? "visible" : "none"
+  );
+
+  const button = document.getElementById(
+    "lisanSatelliteButton"
+  );
+
+  button.textContent = lisanSatelliteMode
+    ? "🗺️ الخريطة العادية"
+    : "🛰️ صور الأقمار";
+}
 function getMyLocation() {
   const status = document.getElementById("myLocationStatus");
 
