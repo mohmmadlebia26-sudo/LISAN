@@ -2617,6 +2617,28 @@ document.addEventListener("visibilitychange", function () {
     showPage("messages");
   }
 });
+
+let lisanMap = null;
+
+function initLisanMap() {
+  const mapElement = document.getElementById("lisanMap");
+
+  if (!mapElement || typeof L === "undefined") {
+    return;
+  }
+
+  if (lisanMap) {
+    lisanMap.invalidateSize();
+    return;
+  }
+
+  lisanMap = L.map("lisanMap").setView([19.6158, 37.2164], 12);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(lisanMap);
+}
+
 </script>
 <!-- LISAN Confirmation Modal -->
 <div id="lisanConfirmModal" class="lisan-modal hidden">
