@@ -824,9 +824,15 @@ nav.tabs.bottom-nav button small {
     <div style="display:flex;gap:8px;margin-top:10px">
       <button type="button" onclick="startMapVoiceSearch()">🎙️ صوت</button>
       <button type="button" onclick="processMapRequest()">🔍 بحث</button>
-      <button type="button" onclick="getMyLocation()">📍 موقعي</button>
+    
+ <button type="button" onclick="getMyLocation()">📍 موقعي</button>
     </div>
-
+<button
+  type="button"
+  id="lisanSatelliteButton"
+  onclick="toggleLisanSatellite()">
+  🛰️ صور الأقمار
+</button>
     <p id="mapSearchStatus" style="font-size:13px;margin:9px 0">
       اكتب وجهتك أو تحدث معي.
     </p>
