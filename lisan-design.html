@@ -786,7 +786,36 @@ nav.tabs.bottom-nav button small {
 
 
 </section>
+<section id="mapsPage" class="page card hidden">
 
+  <h2>🗺️ LISAN Maps</h2>
+  <p>اكتشف العالم وتواصل مع الأماكن والأشخاص من حولك.</p>
+
+  <div class="card">
+    <h3>📍 موقعي الحالي</h3>
+    <p id="myLocationStatus">لم يتم تحديد موقعك بعد.</p>
+    <button type="button" onclick="getMyLocation()">
+      تحديد موقعي
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>🔎 استكشف الأماكن</h3>
+    <input
+      type="text"
+      id="mapSearch"
+      placeholder="ابحث عن مدينة أو مكان..."
+    >
+    <button type="button" onclick="searchMapPlace()">
+      بحث
+    </button>
+  </div>
+
+  <div id="lisanMap" style="width:100%;height:350px;border-radius:14px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;margin-top:15px">
+    ستظهر الخريطة هنا
+  </div>
+
+</section>
     
 <section id="profilePage" class="page card hidden">
 
