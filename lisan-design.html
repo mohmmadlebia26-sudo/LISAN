@@ -2633,25 +2633,26 @@ let lisanMap = null;
 function initLisanMap() {
   const mapElement = document.getElementById("lisanMap");
 
-  if (!mapElement || typeof L === "undefined") {
+  if (!mapElement || typeof maplibregl === "undefined") {
     return;
   }
 
   if (lisanMap) {
-    lisanMap.invalidateSize();
+    lisanMap.resize();
     return;
   }
 
-  lisanMap = L.map("lisanMap").setView([19.6158, 37.2164], 12);
+  lisanMap = new maplibregl.Map({
+    container: "lisanMap",
+    style: "https://tiles.openfreemap.org/styles/bright",
+    center: [37.2164, 19.6158],
+    zoom: 12
+  });
 
-  L.tileLayer(
-  "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-  {
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
-    subdomains: "abcd",
-    maxZoom: 20
-  }
-).addTo(lisanMap);
+  lisanMap.addControl(
+    new maplibregl.NavigationControl(),
+    "top-left"
+  );
 }
 
 function getMyLocation() {
