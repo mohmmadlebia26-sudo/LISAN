@@ -1234,6 +1234,206 @@ async function publishPost() {
   loadPosts();
 }
 
+async function loadPosts() {
+  const list = document.getElementById("postsList");
+  list.textContent = "جارٍ تحميل المنشورات...";
+
+  const { data: posts, error } = await lisanDB
+    .from("posts")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = error.message;
+    return;
+  }
+
+  list.innerHTML = "";
+
+  for (const post of posts || []) {
+    const { data: profile } = await lisanDB
+      .from("profiles")
+      .select("username,avatar_url")
+      .eq("id", post.user_id)
+      .maybeSingle();
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const header = document.createElement("div");
+    header.style.cssText =
+      "display:flex;align-items:center;gap:12px;margin-bottom:12px";
+
+    const avatar = document.createElement("img");
+    avatar.src = profile?.avatar_url ||
+      "https://placehold.co/50x50?text=L";
+    avatar.style.cssText =
+      "width:50px;height:50px;border-radius:50%;object-fit:cover";
+
+    const name = document.createElement("strong");
+    name.textContent = profile?.username || "عضو LISAN";
+
+    header.appendChild(avatar);
+    header.appendChild(name);
+    card.appendChild(header);
+
+    const content = document.createElement("p");
+    content.textContent = post.body || "";
+    card.appendChild(content);
+
+    // عرض الصورة أو الفيديو
+    if (post.image_url) {
+      const isVideo =
+        /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(post.image_url);
+
+      if (isVideo) {
+        const video = document.createElement("video");
+        video.src = post.image_url;
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        video.style.cssText =
+          "width:100%;max-height:400px;border-radius:12px;background:#000";
+        card.appendChild(video);
+      } else {
+        const img = document.createElement("img");
+        img.src = post.image_url;
+        img.alt = "صورة المنشور";
+        img.style.cssText =
+          "width:100%;max-height:400px;object-fit:contain;border-radius:12px";
+        card.appendChild(img);
+      }
+    }
+
+    const date = document.createElement("small");
+    date.className = "muted";
+    date.textContent = new Date(post.created_at).toLocaleString();
+    card.appendChild(date);
+
+    // الإعجابات
+    const likesArea = document.createElement("div");
+    likesArea.style.marginTop = "12px";
+
+    const likeButton = document.createElement("button");
+
+    const { data: likes, error: likesError } = await lisanDB
+      .from("post_likes")
+      .select("user_id")
+      .eq("post_id", post.id);
+
+    if (likesError) console.log(likesError.message);
+
+    let liked = (likes || []).some(
+      item => item.user_id === currentUser.id
+    );
+    let count = likes?.length || 0;
+
+    const updateLikeButton = () => {
+      likeButton.textContent =
+        (liked ? "❤️ " : "🤍 ") + count + " إعجاب";
+    };
+
+    updateLikeButton();
+
+    likeButton.onclick = async () => {
+      likeButton.disabled = true;
+
+      if (liked) {
+        const { error } = await lisanDB
+          .from("post_likes")
+          .delete()
+          .eq("post_id", post.id)
+          .eq("user_id", currentUser.id);
+
+        if (!error) {
+          liked = false;
+          count--;
+        }
+      } else {
+        const { error } = await lisanDB
+          .from("post_likes")
+          .insert({
+            post_id: post.id,
+            user_id: currentUser.id
+          });
+
+        if (!error) {
+          liked = true;
+          count++;
+        }
+      }
+
+      updateLikeButton();
+      likeButton.disabled = false;
+    };
+
+    likesArea.appendChild(likeButton);
+    card.appendChild(likesArea);
+
+    // التعليقات
+    const commentsArea = document.createElement("div");
+    commentsArea.style.marginTop = "15px";
+
+    const commentsTitle = document.createElement("h4");
+    commentsTitle.textContent = "💬 التعليقات";
+    commentsArea.appendChild(commentsTitle);
+
+    const commentInput = document.createElement("textarea");
+    commentInput.placeholder = "اكتب تعليقك...";
+    commentInput.style.width = "100%";
+    commentsArea.appendChild(commentInput);
+
+    const commentButton = document.createElement("button");
+    commentButton.textContent = "إرسال التعليق";
+
+    commentButton.onclick = async () => {
+      const body = commentInput.value.trim();
+      if (!body) return;
+
+      commentButton.disabled = true;
+
+      const { error } = await lisanDB
+        .from("post_comments")
+        .insert({
+          post_id: post.id,
+          user_id: currentUser.id,
+          body: body
+        });
+
+      commentButton.disabled = false;
+
+      if (error) {
+        alert("تعذر إرسال التعليق: " + error.message);
+        return;
+      }
+
+      commentInput.value = "";
+      await loadPosts();
+    };
+
+    commentsArea.appendChild(commentButton);
+
+    const { data: comments, error: commentsError } = await lisanDB
+      .from("post_comments")
+      .select("*")
+      .eq("post_id", post.id)
+      .order("created_at", { ascending: true });
+
+    if (commentsError) console.log(commentsError.message);
+
+    (comments || []).forEach(comment => {
+      const item = document.createElement("p");
+      item.textContent = comment.body;
+      item.style.cssText =
+        "padding:8px;background:#f1f3f8;border-radius:8px;margin-top:8px;color:#222";
+      commentsArea.appendChild(item);
+    });
+
+    card.appendChild(commentsArea);
+    list.appendChild(card);
+  }
+}
+
 
 async function loadProfileStats() {
   if (!currentUser) return;
