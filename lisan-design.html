@@ -2725,6 +2725,152 @@ function startMapVoiceSearch() {
   recognition.start();
 }
 
+
+let lisanSearchMarkers = [];
+
+async function processMapRequest() {
+  const input = document.getElementById("mapSearch");
+  const status = document.getElementById("mapSearchStatus");
+  const resultsBox = document.getElementById("mapSearchResults");
+
+  const request = input.value.trim().toLowerCase();
+
+  if (!request) {
+    status.textContent = "قل لي أين تريد الذهاب.";
+    return;
+  }
+
+  let category = "restaurant";
+  let placeName = "المطاعم";
+
+  if (/مستشفى|مستشفيات/.test(request)) {
+    category = "hospital";
+    placeName = "المستشفيات";
+  } else if (/صيدلية|صيدليات/.test(request)) {
+    category = "pharmacy";
+    placeName = "الصيدليات";
+  } else if (/وقود|بنزين|محطة/.test(request)) {
+    category = "fuel";
+    placeName = "محطات الوقود";
+  } else if (/فندق|فنادق/.test(request)) {
+    category = "hotel";
+    placeName = "الفنادق";
+  } else if (/مطعم|مطاعم|أكل|طعام/.test(request)) {
+    category = "restaurant";
+    placeName = "المطاعم";
+  }
+
+  const halal = /حلال/.test(request);
+
+  status.textContent = "جارٍ تحديد موقعك والبحث عن " + placeName + "...";
+  resultsBox.textContent = "";
+
+  if (!navigator.geolocation) {
+    status.textContent = "تحديد الموقع غير مدعوم في متصفحك.";
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(async position => {
+    try {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+
+      if (!lisanMap) initLisanMap();
+
+      lisanMap.setView([lat, lon], 14);
+
+      const filter = category === "hotel"
+        ? '["tourism"="hotel"]'
+        : '["amenity"="' + category + '"]';
+
+      const halalFilter = halal
+        ? '["diet:halal"="yes"]'
+        : "";
+
+      const query = `
+        [out:json][timeout:25];
+        nwr(around:5000,${lat},${lon})${filter}${halalFilter};
+        out center tags;
+      `;
+
+      const response = await fetch(
+        "https://overpass-api.de/api/interpreter",
+        {
+          method: "POST",
+          body: "data=" + encodeURIComponent(query)
+        }
+      );
+
+      if (!response.ok) throw new Error("Search failed");
+
+      const data = await response.json();
+
+      const places = data.elements.map(place => {
+        const pLat = place.lat ?? place.center?.lat;
+        const pLon = place.lon ?? place.center?.lon;
+
+        if (pLat == null || pLon == null) return null;
+
+        return {
+          name: place.tags?.name || placeName + " بدون اسم",
+          lat: pLat,
+          lon: pLon,
+          distance: L.latLng(lat, lon)
+            .distanceTo(L.latLng(pLat, pLon))
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.distance - b.distance)
+      .slice(0, 5);
+
+      lisanSearchMarkers.forEach(marker =>
+        lisanMap.removeLayer(marker)
+      );
+      lisanSearchMarkers = [];
+
+      L.marker([lat, lon])
+        .addTo(lisanMap)
+        .bindPopup("موقعك الحالي");
+
+      places.forEach(place => {
+        const marker = L.marker([place.lat, place.lon])
+          .addTo(lisanMap);
+
+        const popup = document.createElement("span");
+        popup.textContent = place.name;
+        marker.bindPopup(popup);
+
+        lisanSearchMarkers.push(marker);
+      });
+
+      if (!places.length) {
+        status.textContent =
+          "لم نعثر على أماكن مسجلة قريبة. جرّب توسيع البحث.";
+        return;
+      }
+
+      resultsBox.textContent = places.map((place, i) =>
+        (i + 1) + ". " + place.name +
+        " — " + (place.distance < 1000
+          ? Math.round(place.distance) + " متر"
+          : (place.distance / 1000).toFixed(1) + " كم")
+      ).join("\n");
+
+      status.textContent =
+        "وجدنا " + places.length + " أماكن قريبة. اختر وجهتك.";
+
+    } catch (error) {
+      status.textContent =
+        "تعذر البحث حالياً. حاول مرة أخرى.";
+    }
+  }, () => {
+    status.textContent =
+      "اسمح للتطبيق بالوصول إلى موقعك أولاً.";
+  }, {
+    enableHighAccuracy: true,
+    timeout: 15000
+  });
+}
 </script>
 <!-- LISAN Confirmation Modal -->
 <div id="lisanConfirmModal" class="lisan-modal hidden">
