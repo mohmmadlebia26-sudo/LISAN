@@ -807,17 +807,32 @@ nav.tabs.bottom-nav button small {
     </button>
   </div>
 
-  <div class="card">
-    <h3>🔎 استكشف الأماكن</h3>
-    <input
-      type="text"
-      id="mapSearch"
-      placeholder="ابحث عن مدينة أو مكان..."
-    >
+  
+<div class="card">
+  <h3>🤖 مساعد LISAN الذكي</h3>
+  <p>أين تريد الذهاب؟ تحدث أو اكتب طلبك.</p>
+
+  <input
+    type="text"
+    id="mapSearch"
+    placeholder="مثلاً: أريد أقرب مطعم..."
+    style="width:100%;padding:14px;border-radius:12px">
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+    <button type="button" onclick="startMapVoiceSearch()">
+      🎙️ تحدث معي
+    </button>
+
     <button type="button" onclick="searchMapPlace()">
-      بحث
+      🔍 ابحث
     </button>
   </div>
+
+  <p id="mapSearchStatus">أنا جاهز لمساعدتك في الوصول إلى وجهتك.</p>
+
+  <div id="mapSearchResults"></div>
+</div>
+
 
   
 <div id="lisanMap"
