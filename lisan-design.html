@@ -2726,6 +2726,7 @@ function startMapVoiceSearch() {
 
 let lisanSearchMarkers = [];
 
+
 async function processMapRequest() {
   const input = document.getElementById("mapSearch");
   const status = document.getElementById("mapSearchStatus");
@@ -2734,37 +2735,35 @@ async function processMapRequest() {
   const request = input.value.trim().toLowerCase();
 
   if (!request) {
-    status.textContent = "قل لي أين تريد الذهاب.";
+    status.textContent = "اكتب المكان الذي تريد البحث عنه.";
     return;
   }
 
-  let category = "restaurant";
-  let placeName = "المطاعم";
+  let filter = '["amenity"~"^(restaurant|cafe|fast_food)$"]';
+  let placeName = "المطاعم والمقاهي";
 
   if (/مستشفى|مستشفيات/.test(request)) {
-    category = "hospital";
+    filter = '["amenity"="hospital"]';
     placeName = "المستشفيات";
   } else if (/صيدلية|صيدليات/.test(request)) {
-    category = "pharmacy";
+    filter = '["amenity"="pharmacy"]';
     placeName = "الصيدليات";
   } else if (/وقود|بنزين|محطة/.test(request)) {
-    category = "fuel";
+    filter = '["amenity"="fuel"]';
     placeName = "محطات الوقود";
   } else if (/فندق|فنادق/.test(request)) {
-    category = "hotel";
+    filter = '["tourism"="hotel"]';
     placeName = "الفنادق";
-  } else if (/مطعم|مطاعم|أكل|طعام/.test(request)) {
-    category = "restaurant";
-    placeName = "المطاعم";
+  } else if (/مطعم|مطاعم|أكل|طعام|كافيه|مقهى/.test(request)) {
+    filter = '["amenity"~"^(restaurant|cafe|fast_food|food_court)$"]';
+    placeName = "المطاعم والمقاهي";
   }
 
-  const halal = /حلال/.test(request);
-
-  status.textContent = "جارٍ تحديد موقعك والبحث عن " + placeName + "...";
+  status.textContent = "جارٍ البحث عن " + placeName + "...";
   resultsBox.textContent = "";
 
   if (!navigator.geolocation) {
-    status.textContent = "تحديد الموقع غير مدعوم في متصفحك.";
+    status.textContent = "متصفحك لا يدعم تحديد الموقع.";
     return;
   }
 
@@ -2774,34 +2773,49 @@ async function processMapRequest() {
       const lon = position.coords.longitude;
 
       if (!lisanMap) initLisanMap();
+      if (!lisanMap) throw new Error("Map unavailable");
 
+      lisanMap.invalidateSize();
       lisanMap.setView([lat, lon], 14);
 
-      const filter = category === "hotel"
-        ? '["tourism"="hotel"]'
-        : '["amenity"="' + category + '"]';
-
-      const halalFilter = halal
-        ? '["diet:halal"="yes"]'
-        : "";
-
       const query = `
-        [out:json][timeout:25];
-        nwr(around:5000,${lat},${lon})${filter}${halalFilter};
+        [out:json][timeout:30];
+        (
+          nwr(around:15000,${lat},${lon})${filter};
+        );
         out center tags;
       `;
 
-      const response = await fetch(
+      const servers = [
         "https://overpass-api.de/api/interpreter",
-        {
-          method: "POST",
-          body: "data=" + encodeURIComponent(query)
+        "https://overpass.kumi.systems/api/interpreter"
+      ];
+
+      let data = null;
+
+      for (const server of servers) {
+        try {
+          const response = await fetch(server, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: "data=" + encodeURIComponent(query),
+            signal: AbortSignal.timeout(35000)
+          });
+
+          if (!response.ok) continue;
+
+          data = await response.json();
+          break;
+        } catch (error) {
+          continue;
         }
-      );
+      }
 
-      if (!response.ok) throw new Error("Search failed");
-
-      const data = await response.json();
+      if (!data) {
+        throw new Error("Search servers unavailable");
+      }
 
       const places = data.elements.map(place => {
         const pLat = place.lat ?? place.center?.lat;
@@ -2810,7 +2824,7 @@ async function processMapRequest() {
         if (pLat == null || pLon == null) return null;
 
         return {
-          name: place.tags?.name || placeName + " بدون اسم",
+          name: place.tags?.name || placeName + " (بدون اسم)",
           lat: pLat,
           lon: pLon,
           distance: L.latLng(lat, lon)
@@ -2819,56 +2833,63 @@ async function processMapRequest() {
       })
       .filter(Boolean)
       .sort((a, b) => a.distance - b.distance)
-      .slice(0, 5);
+      .slice(0, 10);
 
-      lisanSearchMarkers.forEach(marker =>
-        lisanMap.removeLayer(marker)
-      );
+      lisanSearchMarkers.forEach(marker => {
+        lisanMap.removeLayer(marker);
+      });
       lisanSearchMarkers = [];
 
-      L.marker([lat, lon])
+      const myMarker = L.marker([lat, lon])
         .addTo(lisanMap)
         .bindPopup("موقعك الحالي");
 
+      lisanSearchMarkers.push(myMarker);
+
       places.forEach(place => {
         const marker = L.marker([place.lat, place.lon])
-          .addTo(lisanMap);
-
-        const popup = document.createElement("span");
-        popup.textContent = place.name;
-        marker.bindPopup(popup);
+          .addTo(lisanMap)
+          .bindPopup(place.name);
 
         lisanSearchMarkers.push(marker);
       });
 
       if (!places.length) {
         status.textContent =
-          "لم نعثر على أماكن مسجلة قريبة. جرّب توسيع البحث.";
+          "لم نجد أماكن مسجلة في نطاق 15 كم. قد تكون بيانات المنطقة محدودة.";
         return;
       }
 
       resultsBox.textContent = places.map((place, i) =>
-        (i + 1) + ". " + place.name +
-        " — " + (place.distance < 1000
+        (i + 1) + ". " + place.name + " — " +
+        (place.distance < 1000
           ? Math.round(place.distance) + " متر"
           : (place.distance / 1000).toFixed(1) + " كم")
       ).join("\n");
 
+      const bounds = L.latLngBounds(
+        [[lat, lon]],
+        places.map(place => [place.lat, place.lon])
+      );
+
+      lisanMap.fitBounds(bounds, { padding: [40, 40] });
+
       status.textContent =
-        "وجدنا " + places.length + " أماكن قريبة. اختر وجهتك.";
+        "وجدنا " + places.length + " أماكن قريبة. هذه أقرب النتائج.";
 
     } catch (error) {
       status.textContent =
-        "تعذر البحث حالياً. حاول مرة أخرى.";
+        "تعذر البحث. تحقق من الإنترنت وحاول مرة أخرى.";
     }
   }, () => {
     status.textContent =
       "اسمح للتطبيق بالوصول إلى موقعك أولاً.";
   }, {
     enableHighAccuracy: true,
-    timeout: 15000
+    timeout: 20000
   });
 }
+
 </script>
 <!-- LISAN Confirmation Modal -->
 <div id="lisanConfirmModal" class="lisan-modal hidden">
