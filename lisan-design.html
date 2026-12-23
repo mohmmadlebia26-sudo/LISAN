@@ -646,7 +646,42 @@ nav.tabs.bottom-nav button small {
 </nav>
 
     <section id="homePage" class="page card"><!-- LISAN LIVE -->
-<div class="card lisan-live-card">
+
+<!-- LISAN MAPS -->
+<div class="card lisan-maps-card"
+     onclick="alert('LISAN Maps قريباً')"
+     style="cursor:pointer">
+  <img
+    src="lisan-maps.png.png?v=5"
+    alt="LISAN Maps"
+    style="display:block;width:100%;height:auto;border-radius:16px">
+</div><div class="card">
+  <h2>ماذا تريد أن تشارك؟</h2>
+
+  <textarea id="postContent"
+    placeholder="اكتب منشورك هنا..."></textarea>
+
+  <label for="postImage"
+    class="light"
+    style="display:inline-block;padding:12px;cursor:pointer;border-radius:10px">
+    📷 إضافة صورة
+  </label>
+
+  <input type="file" id="postImage" accept="image/*,video/*">
+
+<button onclick="publishPost()">نشر المنشور</button>
+
+  <p id="postMessage" class="muted"></p>
+</div>
+
+<div id="postsList"></div>
+      <h2>الصفحة الرئيسية</h2>
+      <p>مرحباً بك في مجتمع LISAN العالمي.</p>
+      <p class="muted">ستظهر هنا منشورات الأصدقاء والمجتمع بعد تجهيز نظام المنشورات وقاعدة بياناته.</p>
+    </section>
+<section id="translationPage" class="page card">
+
+  <div class="card lisan-live-card">
 
   <img
     src="lisan-live.png.png?v=3"
@@ -752,38 +787,8 @@ nav.tabs.bottom-nav button small {
 
 </div>
 
-<!-- LISAN MAPS -->
-<div class="card lisan-maps-card"
-     onclick="alert('LISAN Maps قريباً')"
-     style="cursor:pointer">
-  <img
-    src="lisan-maps.png.png?v=5"
-    alt="LISAN Maps"
-    style="display:block;width:100%;height:auto;border-radius:16px">
-</div><div class="card">
-  <h2>ماذا تريد أن تشارك؟</h2>
 
-  <textarea id="postContent"
-    placeholder="اكتب منشورك هنا..."></textarea>
-
-  <label for="postImage"
-    class="light"
-    style="display:inline-block;padding:12px;cursor:pointer;border-radius:10px">
-    📷 إضافة صورة
-  </label>
-
-  <input type="file" id="postImage" accept="image/*,video/*">
-
-<button onclick="publishPost()">نشر المنشور</button>
-
-  <p id="postMessage" class="muted"></p>
-</div>
-
-<div id="postsList"></div>
-      <h2>الصفحة الرئيسية</h2>
-      <p>مرحباً بك في مجتمع LISAN العالمي.</p>
-      <p class="muted">ستظهر هنا منشورات الأصدقاء والمجتمع بعد تجهيز نظام المنشورات وقاعدة بياناته.</p>
-    </section>
+</section>
 
     
 <section id="profilePage" class="page card hidden">
