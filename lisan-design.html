@@ -2670,12 +2670,23 @@ function getMyLocation() {
       const lat = position.coords.latitude;
       const lng = position.coords.longitude;
 
-      lisanMap.setView([lat, lng], 16);
+      if (!lisanMap) {
+        status.textContent = "الخريطة غير جاهزة.";
+        return;
+      }
 
-      L.marker([lat, lng])
+      lisanMap.flyTo({
+        center: [lng, lat],
+        zoom: 16
+      });
+
+      new maplibregl.Marker({ color: "#e53935" })
+        .setLngLat([lng, lat])
+        .setPopup(
+          new maplibregl.Popup().setText("موقعك الحالي")
+        )
         .addTo(lisanMap)
-        .bindPopup("موقعك الحالي")
-        .openPopup();
+        .togglePopup();
 
       status.textContent = "تم تحديد موقعك بنجاح.";
     },
