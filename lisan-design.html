@@ -2741,6 +2741,98 @@ function toggleLisanSatellite() {
     ? "🗺️ الخريطة العادية"
     : "🛰️ صور الأقمار";
 }
+
+let lisanOamMode = false;
+let lisanEsriWasVisibleBeforeOam = false;
+
+function toggleLisanOam() {
+
+  if (!lisanMap) return;
+
+  if (!lisanMap.isStyleLoaded()) {
+    lisanMap.once("load", toggleLisanOam);
+    return;
+  }
+
+  if (!lisanMap.getSource("lisan-oam")) {
+
+    lisanMap.addSource("lisan-oam", {
+      type: "raster",
+      tiles: [
+        "https://global.imagery.hotosm.org/{z}/{x}/{y}.png"
+      ],
+      tileSize: 256,
+      attribution: "© OpenAerialMap contributors"
+    });
+
+    const layers = lisanMap.getStyle().layers || [];
+
+    const firstSymbol = layers.find(
+      layer => layer.type === "symbol"
+    );
+
+    const oamLayer = {
+      id: "lisan-oam-layer",
+      type: "raster",
+      source: "lisan-oam",
+      layout: {
+        visibility: "none"
+      }
+    };
+
+    if (firstSymbol) {
+      lisanMap.addLayer(oamLayer, firstSymbol.id);
+    } else {
+      lisanMap.addLayer(oamLayer);
+    }
+  }
+
+  lisanOamMode = !lisanOamMode;
+
+  const esriExists = lisanMap.getLayer(
+    "lisan-satellite-layer"
+  );
+
+  if (lisanOamMode) {
+
+    if (esriExists) {
+      lisanEsriWasVisibleBeforeOam =
+        lisanMap.getLayoutProperty(
+          "lisan-satellite-layer",
+          "visibility"
+        ) === "visible";
+
+      lisanMap.setLayoutProperty(
+        "lisan-satellite-layer",
+        "visibility",
+        "none"
+      );
+    }
+
+  } else if (esriExists && lisanEsriWasVisibleBeforeOam) {
+
+    lisanMap.setLayoutProperty(
+      "lisan-satellite-layer",
+      "visibility",
+      "visible"
+    );
+  }
+
+  lisanMap.setLayoutProperty(
+    "lisan-oam-layer",
+    "visibility",
+    lisanOamMode ? "visible" : "none"
+  );
+
+  const button = document.getElementById(
+    "lisanOamButton"
+  );
+
+  button.textContent = lisanOamMode
+    ? "🗺️ إغلاق الصور الجوية"
+    : "🌍 اختبار الصور الجوية";
+}
+
 function getMyLocation() {
   const status = document.getElementById("myLocationStatus");
 
