@@ -2639,6 +2639,7 @@ document.addEventListener("visibilitychange", function () {
 
 let lisanMap = null;
 let lisanSearchMarkers = [];
+
 function initLisanMap() {
   const mapElement = document.getElementById("lisanMap");
 
@@ -2653,7 +2654,7 @@ function initLisanMap() {
 
   lisanMap = new maplibregl.Map({
     container: "lisanMap",
-    style: "https://tiles.openfreemap.org/styles/bright",
+    style: "https://tiles.openfreemap.org/styles/liberty",
     center: [37.2164, 19.6158],
     zoom: 12
   });
