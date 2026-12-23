@@ -2686,6 +2686,45 @@ function getMyLocation() {
   );
 }
 
+function startMapVoiceSearch() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  const status = document.getElementById("mapSearchStatus");
+  const input = document.getElementById("mapSearch");
+
+  if (!SpeechRecognition) {
+    status.textContent =
+      "المتصفح لا يدعم البحث الصوتي. جرّب Google Chrome.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "ar";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  status.textContent = "🎙️ أستمع إليك الآن...";
+
+  recognition.onresult = function(event) {
+    const spokenText =
+      event.results[0][0].transcript;
+
+    input.value = spokenText;
+    status.textContent =
+      "سمعت طلبك: " + spokenText;
+  };
+
+  recognition.onerror = function() {
+    status.textContent =
+      "لم أتمكن من سماعك. تحقق من إذن الميكروفون.";
+  };
+
+  recognition.start();
+}
+
 </script>
 <!-- LISAN Confirmation Modal -->
 <div id="lisanConfirmModal" class="lisan-modal hidden">
