@@ -2639,6 +2639,36 @@ function initLisanMap() {
   }).addTo(lisanMap);
 }
 
+function getMyLocation() {
+  const status = document.getElementById("myLocationStatus");
+
+  if (!navigator.geolocation) {
+    status.textContent = "متصفحك لا يدعم تحديد الموقع.";
+    return;
+  }
+
+  status.textContent = "جارٍ تحديد موقعك...";
+
+  navigator.geolocation.getCurrentPosition(
+    function(position) {
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+
+      lisanMap.setView([lat, lng], 16);
+
+      L.marker([lat, lng])
+        .addTo(lisanMap)
+        .bindPopup("موقعك الحالي")
+        .openPopup();
+
+      status.textContent = "تم تحديد موقعك بنجاح.";
+    },
+    function() {
+      status.textContent = "تعذر تحديد الموقع. تحقق من إذن الموقع.";
+    }
+  );
+}
+
 </script>
 <!-- LISAN Confirmation Modal -->
 <div id="lisanConfirmModal" class="lisan-modal hidden">
