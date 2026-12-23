@@ -1166,6 +1166,7 @@ loadProfileStats();
 }
 
 
+
 function showPage(name) {
   currentPageName = name;
 
@@ -1186,7 +1187,14 @@ function showPage(name) {
   if (name === "messages") {
     loadMessageFriends();
   }
+
+  if (name === "maps") {
+    setTimeout(() => {
+      initLisanMap();
+    }, 200);
+  }
 }
+
 
 async function loadProfile(){
   if(!currentUser)return;
