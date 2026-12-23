@@ -2823,10 +2823,10 @@ async function processMapRequest() {
   const status = document.getElementById("mapSearchStatus");
   const resultsBox = document.getElementById("mapSearchResults");
 
-  const request = input.value.trim().toLowerCase();
+  const request = input.value.trim();
 
   if (!request) {
-    status.textContent = "اكتب المكان الذي تريد البحث عنه.";
+    status.textContent = "اكتب اسم المكان الذي تريد البحث عنه.";
     return;
   }
 
@@ -2853,224 +2853,145 @@ async function processMapRequest() {
     placeName = "المقاهي";
   }
 
-  status.textContent = "جارٍ البحث عن " + placeName + "...";
+  status.textContent = "جارٍ البحث عالمياً عن " + placeName + "...";
   resultsBox.textContent = "";
 
-  if (!navigator.geolocation) {
-    status.textContent = "متصفحك لا يدعم تحديد الموقع.";
-    return;
-  }
+  try {
+    if (!lisanMap) initLisanMap();
+    if (!lisanMap) throw new Error("Map unavailable");
 
-  navigator.geolocation.getCurrentPosition(async position => {
+    let places = [];
+
+    // البحث العالمي عبر Photon
     try {
-      const lat = position.coords.latitude;
-      const lon = position.coords.longitude;
+      const photonUrl =
+        "https://photon.komoot.io/api/?q=" +
+        encodeURIComponent(searchTerm) +
+        "&limit=15&lang=ar";
 
-      if (!lisanMap) initLisanMap();
-      if (!lisanMap) throw new Error("Map unavailable");
-
-      lisanMap.resize();
-      lisanMap.flyTo({
-        center: [lon, lat],
-        zoom: 14
+      const response = await fetch(photonUrl, {
+        signal: AbortSignal.timeout(12000)
       });
 
-      function getDistance(lat1, lon1, lat2, lon2) {
-        const R = 6371000;
-        const rad = value => value * Math.PI / 180;
+      if (!response.ok) throw new Error("Photon unavailable");
 
-        const dLat = rad(lat2 - lat1);
-        const dLon = rad(lon2 - lon1);
+      const data = await response.json();
 
-        const a =
-          Math.sin(dLat / 2) ** 2 +
-          Math.cos(rad(lat1)) *
-          Math.cos(rad(lat2)) *
-          Math.sin(dLon / 2) ** 2;
+      places = (data.features || []).map(feature => {
+        const coords = feature.geometry?.coordinates;
+        if (!coords) return null;
 
-        return R * 2 * Math.atan2(
-          Math.sqrt(a),
-          Math.sqrt(1 - a)
-        );
-      }
+        const p = feature.properties || {};
 
-      let places = [];
+        return {
+          name:
+            p.name ||
+            p.street ||
+            p.city ||
+            p.country ||
+            placeName,
+          details: [
+            p.city,
+            p.state,
+            p.country
+          ].filter(Boolean).join("، "),
+          lat: coords[1],
+          lon: coords[0]
+        };
+      }).filter(Boolean);
 
-      // المحاولة الأولى: Photon
-      try {
-        const photonUrl =
-          "https://photon.komoot.io/api/?q=" +
-          encodeURIComponent(searchTerm) +
-          "&lat=" + lat +
-          "&lon=" + lon +
-          "&limit=20&lang=ar";
+    } catch (error) {
+      places = [];
+    }
 
-        const response = await fetch(photonUrl, {
-          signal: AbortSignal.timeout(8000)
-        });
+    // البحث الاحتياطي العالمي عبر Nominatim
+    if (!places.length) {
+      status.textContent = "نجرب خدمة بحث عالمية احتياطية...";
 
-        if (!response.ok) throw new Error("Photon unavailable");
+      const url =
+        "https://nominatim.openstreetmap.org/search?format=jsonv2&q=" +
+        encodeURIComponent(searchTerm) +
+        "&limit=15&accept-language=ar";
 
-        const data = await response.json();
+      const response = await fetch(url, {
+        signal: AbortSignal.timeout(15000)
+      });
 
-        places = (data.features || []).map(feature => {
-          const coords = feature.geometry?.coordinates;
-          if (!coords) return null;
+      if (!response.ok) throw new Error("Search unavailable");
 
-          const pLon = coords[0];
-          const pLat = coords[1];
-          const properties = feature.properties || {};
+      const data = await response.json();
 
-          return {
-            name:
-              properties.name ||
-              properties.street ||
-              placeName + " (بدون اسم)",
-            lat: pLat,
-            lon: pLon,
-            distance: getDistance(lat, lon, pLat, pLon)
-          };
-        }).filter(Boolean);
+      places = data.map(item => ({
+        name: item.name || item.display_name,
+        details: item.display_name || "",
+        lat: Number(item.lat),
+        lon: Number(item.lon)
+      }));
+    }
 
-      } catch (error) {
-        places = [];
-      }
+    // إزالة العلامات السابقة
+    lisanSearchMarkers.forEach(marker => marker.remove());
+    lisanSearchMarkers = [];
 
-      // المحاولة الثانية: Nominatim عند فشل Photon
-      if (!places.length) {
-        status.textContent = "نجرب خدمة بحث احتياطية...";
+    if (!places.length) {
+      status.textContent =
+        "لم نعثر على نتائج. جرّب كتابة الاسم بصورة مختلفة.";
+      return;
+    }
 
-        const latDelta = 0.15;
-        const lonDelta = 0.15 / Math.max(
-          Math.cos(lat * Math.PI / 180),
-          0.2
-        );
-
-        const viewbox = [
-          lon - lonDelta,
-          lat + latDelta,
-          lon + lonDelta,
-          lat - latDelta
-        ].join(",");
-
-        const nominatimUrl =
-          "https://nominatim.openstreetmap.org/search?format=jsonv2&q=" +
-          encodeURIComponent(searchTerm) +
-          "&limit=20&viewbox=" + viewbox +
-          "&bounded=1";
-
-        const response = await fetch(nominatimUrl, {
-          signal: AbortSignal.timeout(12000)
-        });
-
-        if (!response.ok) throw new Error("Nominatim unavailable");
-
-        const data = await response.json();
-
-        places = data.map(item => {
-          const pLat = Number(item.lat);
-          const pLon = Number(item.lon);
-
-          return {
-            name: item.name || item.display_name,
-            lat: pLat,
-            lon: pLon,
-            distance: getDistance(lat, lon, pLat, pLon)
-          };
-        });
-      }
-
-      // ترتيب النتائج حسب المسافة
-      places = places
-        .filter(place => place.distance <= 15000)
-        .sort((a, b) => a.distance - b.distance)
-        .slice(0, 10);
-
-      // إزالة العلامات السابقة
-      if (typeof lisanSearchMarkers !== "undefined") {
-        lisanSearchMarkers.forEach(marker => marker.remove());
-        lisanSearchMarkers = [];
-      }
-
-      // إضافة علامة موقع المستخدم
-      const myMarker = new maplibregl.Marker({
-        color: "#e53935"
+    // إضافة نتائج البحث إلى الخريطة
+    places.forEach(place => {
+      const marker = new maplibregl.Marker({
+        color: "#1976d2"
       })
-        .setLngLat([lon, lat])
+        .setLngLat([place.lon, place.lat])
         .setPopup(
-          new maplibregl.Popup().setText("موقعك الحالي")
+          new maplibregl.Popup().setText(
+            place.name + (place.details ? "\n" + place.details : "")
+          )
         )
         .addTo(lisanMap);
 
-      lisanSearchMarkers.push(myMarker);
+      lisanSearchMarkers.push(marker);
+    });
 
-      // إضافة علامات الأماكن
+    // عرض النتائج
+    resultsBox.textContent = places.map((place, i) =>
+      (i + 1) + ". " + place.name +
+      (place.details ? " — " + place.details : "")
+    ).join("\n");
+
+    // الانتقال إلى النتائج دون ربطها بموقع المستخدم
+    if (places.length === 1) {
+      lisanMap.flyTo({
+        center: [places[0].lon, places[0].lat],
+        zoom: 15
+      });
+    } else {
+      const bounds = new maplibregl.LngLatBounds();
+
       places.forEach(place => {
-        const marker = new maplibregl.Marker({
-          color: "#1976d2"
-        })
-          .setLngLat([place.lon, place.lat])
-          .setPopup(
-            new maplibregl.Popup().setText(place.name)
-          )
-          .addTo(lisanMap);
-
-        lisanSearchMarkers.push(marker);
+        bounds.extend([place.lon, place.lat]);
       });
 
-      if (!places.length) {
-        status.textContent =
-          "لم نجد أماكن قريبة ضمن نطاق 15 كم. قد تكون البيانات محدودة.";
-        return;
-      }
-
-      // عرض النتائج
-      resultsBox.textContent = places.map((place, i) =>
-        (i + 1) + ". " + place.name + " — " +
-        (place.distance < 1000
-          ? Math.round(place.distance) + " متر"
-          : (place.distance / 1000).toFixed(1) + " كم")
-      ).join("\n");
-
-      // ضبط حدود الخريطة
-      const coordinates = [
-        [lon, lat],
-        ...places.map(place => [place.lon, place.lat])
-      ];
-
-      const longitudes = coordinates.map(c => c[0]);
-      const latitudes = coordinates.map(c => c[1]);
-
-      lisanMap.fitBounds([
-        [
-          Math.min(...longitudes),
-          Math.min(...latitudes)
-        ],
-        [
-          Math.max(...longitudes),
-          Math.max(...latitudes)
-        ]
-      ], {
-        padding: 50,
+      lisanMap.fitBounds(bounds, {
+        padding: 60,
         maxZoom: 15
       });
-
-      status.textContent =
-        "وجدنا " + places.length +
-        " أماكن قريبة. هذه أقرب النتائج.";
-
-    } catch (error) {
-      status.textContent =
-        "تعذر البحث. تحقق من الإنترنت وحاول مرة أخرى.";
     }
-  }, () => {
+
     status.textContent =
-      "اسمح للتطبيق بالوصول إلى موقعك أولاً.";
-  }, {
-    enableHighAccuracy: true,
-    timeout: 20000
-  });
+      "تم العثور على " + places.length + " نتيجة في البحث العالمي.";
+
+  } catch (error) {
+    console.error("LISAN Global Search:", error);
+
+    status.textContent =
+      "تعذر البحث. تحقق من الاتصال بالإنترنت وحاول مرة أخرى.";
+  }
 }
+
+
 </script>
 <!-- LISAN Confirmation Modal -->
 <div id="lisanConfirmModal" class="lisan-modal hidden">
