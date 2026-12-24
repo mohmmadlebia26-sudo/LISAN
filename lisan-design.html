@@ -2015,7 +2015,8 @@ async function translateLisanLive() {
   const target = targetCode.startsWith("ar-")
   ? "ar"
   : targetCode;
-
+const requestVersion = ++lisanRequestVersion;
+const currentSource = sourceCode;
   if (!text || text === "سيظهر كلامك هنا...") {
     translated.textContent = "تحدث أولاً حتى نترجم كلامك.";
     lisanProcessing = false;
