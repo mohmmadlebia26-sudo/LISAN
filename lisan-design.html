@@ -860,19 +860,41 @@ nav.tabs.bottom-nav button small {
   ▶️ استئناف المحادثة
 </button>
 
-  <div class="live-translation-box">
-  <h4>الكلام الأصلي:</h4>
-  <p id="liveResult">سيظهر كلامك هنا...</p>
+  
+<div class="live-translation-box">
 
-  <hr>
+  <div class="translation-heading">
+    <span>🎙️</span>
+    <div>
+      <strong>الكلام الأصلي</strong>
+      <small>ما يقوله المتحدث</small>
+    </div>
+  </div>
 
-  <h4>الترجمة:</h4>
-  <p id="translatedResult">ستظهر الترجمة هنا...</p><button type="button" onclick="translateLisanLive()">
-  🌍 ترجم الآن
-</button><button type="button" onclick="speakLisanTranslation()">
-  🔊 استمع إلى الترجمة
-</button>
+  <p id="liveResult">سيظهر كلام المتحدث هنا...</p>
+
+  <div class="translation-divider">↓ الترجمة الفورية ↓</div>
+
+  <div class="translation-heading">
+    <span>🌍</span>
+    <div>
+      <strong>النص المترجم</strong>
+      <small>بلغة الطرف الآخر</small>
+    </div>
+  </div>
+
+  <p id="translatedResult">ستظهر الترجمة هنا...</p>
+
+  <button type="button" onclick="translateLisanLive()">
+    🌍 ترجم الآن
+  </button>
+
+  <button type="button" onclick="speakLisanTranslation()">
+    🔊 استمع إلى الترجمة
+  </button>
+
 </div>
+
 
 </div>
 
