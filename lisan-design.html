@@ -3616,6 +3616,11 @@ history.pushState(
     button.appendChild(name);
 
     button.addEventListener("click", function () {
+if (lisanSessionActive) {
+  alert("لإنشاء إعدادات لغات جديدة، أنهِ المحادثة الحالية واضغط محادثة جديدة.");
+  closeLanguagePicker();
+  return;
+}
       currentSelect.value = option.value;
 
 lisanRequestVersion++;
