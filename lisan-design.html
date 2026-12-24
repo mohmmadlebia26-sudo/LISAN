@@ -973,19 +973,41 @@ nav.tabs.bottom-nav button small {
   ➕ محادثة جديدة
 </button>
 
+
 <div class="conversation-speakers">
 
-  <button type="button" onclick="selectLisanSpeaker('me')">
-    🎙️ أنا أتحدث
-  </button>
+  <div class="speaker-card speaker-me">
+    <div class="speaker-icon">🎙️</div>
+    <h3>المتحدث الأول</h3>
+    <p>لغتك والكلام الذي تقوله</p>
 
-  <button type="button" onclick="selectLisanSpeaker('other')">
-    🎧 الطرف الآخر يتحدث
-  </button>
+    <div class="speaker-text" id="liveResult">
+      سيظهر كلامك هنا...
+    </div>
+
+    <button type="button" onclick="selectLisanSpeaker('me')">
+      🎙️ تحدث الآن
+    </button>
+  </div>
+
+  <div class="speaker-card speaker-other">
+    <div class="speaker-icon">🎧</div>
+    <h3>المتحدث الثاني</h3>
+    <p>لغة الطرف الآخر</p>
+
+    <div class="speaker-text" id="translatedResult">
+      ستظهر الترجمة هنا...
+    </div>
+
+    <button type="button" onclick="selectLisanSpeaker('other')">
+      🎧 تحدث الآن
+    </button>
+  </div>
 
   <p id="speakerStatus">اختر من سيتحدث</p>
 
 </div>
+
 
   
 <button type="button" onclick="stopLisanLive()">
