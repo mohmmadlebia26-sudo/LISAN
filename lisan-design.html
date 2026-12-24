@@ -3498,7 +3498,23 @@ async function processMapRequest() {
   const search = document.getElementById("lisanLanguageSearch");
   const optionsBox = document.getElementById("lisanLanguageOptions");
 
-  let currentSelect = null;
+ let currentSelect = null;
+let languagePickerOpen = false;
+
+function closeLanguagePicker() {
+  modal.classList.remove("active");
+  languagePickerOpen = false;
+}
+
+function handleLanguageBack() {
+  if (languagePickerOpen) {
+    closeLanguagePicker();
+    return true;
+  }
+  return false;
+}
+
+window.addEventListener("popstate", handleLanguageBack);
 
   function openLanguagePicker(selectId, title) {
     currentSelect = document.getElementById(selectId);
