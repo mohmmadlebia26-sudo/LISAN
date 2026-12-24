@@ -3584,7 +3584,19 @@ history.pushState(
 lisanRequestVersion++;
 lisanProcessing = false;
 window.speechSynthesis.cancel();
+if (lisanAutoConversation) {
+  lisanRestartAfterLanguageChange = true;
 
+  if (lisanRecognition && lisanListening) {
+    lisanRecognition.stop();
+  } else {
+    lisanRestartAfterLanguageChange = false;
+
+    setTimeout(function () {
+      startLisanLive();
+    }, 500);
+  }
+}
       currentSelect.dispatchEvent(
         new Event("change")
       );
