@@ -3395,5 +3395,218 @@ async function processMapRequest() {
       </button>
     </div>
   </div>
-</div></body>
+</div>
+<style>
+.lisan-language-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(15, 23, 42, .55);
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.lisan-language-modal.active {
+  display: flex;
+}
+
+.lisan-language-panel {
+  background: #fff;
+  width: 100%;
+  max-width: 420px;
+  max-height: 80vh;
+  border-radius: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  color: #172554;
+}
+
+.lisan-language-panel h3 {
+  margin: 0 0 14px;
+  font-size: 18px;
+}
+
+.lisan-language-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  border: 1px solid #d8e1f1;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+.lisan-language-options {
+  overflow-y: auto;
+}
+
+.lisan-language-option {
+  width: 100%;
+  border: 0;
+  background: #fff;
+  padding: 13px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 10px;
+  color: #172554;
+  font-size: 15px;
+  text-align: right;
+  cursor: pointer;
+}
+
+.lisan-language-option:hover {
+  background: #f0f4ff;
+}
+
+.lisan-language-option.selected {
+  background: #eaf0ff;
+  color: #3157d5;
+  font-weight: bold;
+}
+
+.lisan-language-check {
+  color: #3157d5;
+  font-weight: bold;
+}
+</style>
+
+<div class="lisan-language-modal" id="lisanLanguageModal">
+  <div class="lisan-language-panel">
+    <h3 id="lisanLanguageTitle">اختر اللغة</h3>
+
+    <input
+      type="search"
+      class="lisan-language-search"
+      id="lisanLanguageSearch"
+      placeholder="ابحث عن لغة..."
+    >
+
+    <div
+      class="lisan-language-options"
+      id="lisanLanguageOptions">
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const modal = document.getElementById("lisanLanguageModal");
+  const search = document.getElementById("lisanLanguageSearch");
+  const optionsBox = document.getElementById("lisanLanguageOptions");
+
+  let currentSelect = null;
+
+  function openLanguagePicker(selectId, title) {
+    currentSelect = document.getElementById(selectId);
+
+    document.getElementById("lisanLanguageTitle").textContent = title;
+    search.value = "";
+
+    renderLanguageOptions();
+
+    modal.classList.add("active");
+  }
+
+  function renderLanguageOptions() {
+    optionsBox.innerHTML = "";
+
+    const options = Array.from(currentSelect.options);
+
+    options.forEach(function (option) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "lisan-language-option";
+
+      if (option.value === currentSelect.value) {
+        button.classList.add("selected");
+      }
+
+      const name = document.createElement("span");
+      name.textContent = option.textContent;
+
+      const check = document.createElement("span");
+      check.className = "lisan-language-check";
+      check.textContent =
+        option.value === currentSelect.value ? "✓" : "";
+
+      button.appendChild(name);
+      button.appendChild(check);
+
+      button.addEventListener("click", function () {
+        currentSelect.value = option.value;
+        currentSelect.dispatchEvent(new Event("change"));
+
+        updateLanguageButton(selectId);
+
+        modal.classList.remove("active");
+      });
+
+      optionsBox.appendChild(button);
+    });
+
+    filterLanguageOptions();
+  }
+
+  function filterLanguageOptions() {
+    const query = search.value.trim().toLowerCase();
+
+    optionsBox.querySelectorAll(".lisan-language-option")
+      .forEach(function (button) {
+        button.style.display =
+          button.textContent.toLowerCase().includes(query)
+            ? "flex"
+            : "none";
+      });
+  }
+
+  function updateLanguageButton(selectId) {
+    const select = document.getElementById(selectId);
+    const nameId = selectId === "liveLanguage"
+      ? "liveLanguageName"
+      : "targetLanguageName";
+
+    const nameElement = document.getElementById(nameId);
+    const selectedOption = select.options[select.selectedIndex];
+
+    if (nameElement && selectedOption) {
+      nameElement.textContent = selectedOption.textContent;
+    }
+  }
+
+  document.getElementById("liveLanguageButton")
+    .addEventListener("click", function () {
+      openLanguagePicker("liveLanguage", "اختر لغة المتحدث الأول");
+    });
+
+  document.getElementById("targetLanguageButton")
+    .addEventListener("click", function () {
+      openLanguagePicker("targetLanguage", "اختر لغة المتحدث الثاني");
+    });
+
+  search.addEventListener("input", filterLanguageOptions);
+
+  modal.addEventListener("click", function (event) {
+    if (event.target === modal) {
+      modal.classList.remove("active");
+    }
+  });
+
+  document.getElementById("liveLanguage")
+    .addEventListener("change", function () {
+      updateLanguageButton("liveLanguage");
+    });
+
+  document.getElementById("targetLanguage")
+    .addEventListener("change", function () {
+      updateLanguageButton("targetLanguage");
+    });
+
+  updateLanguageButton("liveLanguage");
+  updateLanguageButton("targetLanguage");
+})();
+</script></body>
 </html>
