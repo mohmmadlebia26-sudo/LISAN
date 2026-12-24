@@ -1069,10 +1069,10 @@ nav.tabs.bottom-nav button small {
   <div class="speaker-card speaker-me">
     <div class="speaker-icon">🎙️</div>
     <h3>المتحدث الأول</h3>
-    <p>لغتك والكلام الذي تقوله</p>
+    <p>الكلام الأصلي</p>
 
     <div class="speaker-text" id="liveResult">
-      سيظهر كلامك هنا...
+      سيظهر الكلام هنا...
     </div>
 
     <button type="button" onclick="selectLisanSpeaker('me')">
@@ -1083,7 +1083,7 @@ nav.tabs.bottom-nav button small {
   <div class="speaker-card speaker-other">
     <div class="speaker-icon">🎧</div>
     <h3>المتحدث الثاني</h3>
-    <p>لغة الطرف الآخر</p>
+    <p>الترجمة بلغة الطرف الآخر</p>
 
     <div class="speaker-text" id="translatedResult">
       ستظهر الترجمة هنا...
@@ -1098,13 +1098,16 @@ nav.tabs.bottom-nav button small {
 
 </div>
 
+<div class="live-controls">
+  <button type="button" onclick="stopLisanLive()">
+    ⏹️ إيقاف الاستماع
+  </button>
 
-  
-<button type="button" onclick="stopLisanLive()">
-  ⏹️ إيقاف الاستماع
-</button><button type="button" onclick="startLisanLive()">
-  ▶️ استئناف المحادثة
-</button>
+  <button type="button" onclick="startLisanLive()">
+    ▶️ استئناف المحادثة
+  </button>
+</div>
+
 
   
 <div class="live-translation-box">
