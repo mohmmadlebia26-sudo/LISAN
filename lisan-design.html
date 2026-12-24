@@ -3540,46 +3540,43 @@ history.pushState(
   }
 
   function renderLanguageOptions() {
-    optionsBox.innerHTML = "";
+  optionsBox.innerHTML = "";
 
-    const options = Array.from(currentSelect.options);
+  const options = Array.from(currentSelect.options);
 
-    options.forEach(function (option) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "lisan-language-option";
+  options.forEach(function (option) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "lisan-language-option";
 
-      if (option.value === currentSelect.value) {
-        button.classList.add("selected");
-      }
+    if (option.value === currentSelect.value) {
+      button.classList.add("selected");
+    }
 
-      const name = document.createElement("span");
-      name.textContent = option.textContent;
+    const name = document.createElement("span");
+    name.textContent = option.textContent;
 
-      const check = document.createElement("span");
-      check.className = "lisan-language-check";
-      check.textContent =
-        option.value === currentSelect.value ? "✓" : "";
+    button.appendChild(name);
 
-      button.appendChild(name);
-      button.appendChild(check);
+    button.addEventListener("click", function () {
+      currentSelect.value = option.value;
 
-      button.addEventListener("click", function () {
-        currentSelect.value = option.value;
-        currentSelect.dispatchEvent(new Event("change"));
+      currentSelect.dispatchEvent(
+        new Event("change")
+      );
 
-       updateLanguageButton(selectId);
+      updateLanguageButton(currentSelect.id);
 
-renderLanguageOptions();
+      renderLanguageOptions();
 
-closeLanguagePicker();
-      });
-
-      optionsBox.appendChild(button);
+      closeLanguagePicker();
     });
 
-    filterLanguageOptions();
-  }
+    optionsBox.appendChild(button);
+  });
+
+  filterLanguageOptions();
+}
 
   function filterLanguageOptions() {
     const query = search.value.trim().toLowerCase();
