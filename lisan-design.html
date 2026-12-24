@@ -1978,9 +1978,20 @@ function startLisanLive() {
         "تعذّر التعرف على الكلام: " + event.error;
     };
 
-    lisanRecognition.onend = function () {
-      lisanListening = false;
-    };
+   lisanRecognition.onend = function () {
+  lisanListening = false;
+
+  if (
+    lisanRestartAfterLanguageChange &&
+    lisanAutoConversation
+  ) {
+    lisanRestartAfterLanguageChange = false;
+
+    setTimeout(function () {
+      startLisanLive();
+    }, 500);
+  }
+};
   }
 
   const selectedLanguage = document.getElementById("liveLanguage").value;
