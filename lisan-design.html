@@ -3568,6 +3568,10 @@ history.pushState(
     button.addEventListener("click", function () {
       currentSelect.value = option.value;
 
+lisanRequestVersion++;
+lisanProcessing = false;
+window.speechSynthesis.cancel();
+
       currentSelect.dispatchEvent(
         new Event("change")
       );
