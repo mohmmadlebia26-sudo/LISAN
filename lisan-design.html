@@ -897,47 +897,76 @@ nav.tabs.bottom-nav button small {
 
 <label for="liveLanguage">لغة المتحدث:</label>
 
-<select id="liveLanguage">
-  <option value="auto">🌐 اكتشاف اللغة تلقائياً</option>
-  <option value="ar-SA">العربية الفصحى</option>
-  <option value="ar-SD">السودانية</option>
-  <option value="en-US">English</option>
-  <option value="fr-FR">Français</option>
-  <option value="de-DE">Deutsch</option>
-  <option value="es-ES">Español</option>
-  <option value="tr-TR">Türkçe</option>
-  <option value="ja-JP">日本語</option>
-  <option value="zh-CN">中文</option>
-</select>
 
+<div class="lisan-language-picker">
 
-<label for="targetLanguage">لغة المستلم:</label>
+  <label>🌐 لغة المتحدث الأول</label>
 
-<select id="targetLanguage">
-  <optgroup label="العربية واللهجات">
-    <option value="ar">العربية الفصحى</option>
+  <button type="button"
+          class="lisan-language-button"
+          id="liveLanguageButton">
+    <span>🇸🇩</span>
+    <span id="liveLanguageName">العربية الفصحى</span>
+    <span class="language-chevron">⌄</span>
+  </button>
+
+  <select id="liveLanguage" hidden>
+    <option value="auto">🌐 اكتشاف اللغة تلقائياً</option>
+    <option value="ar-SA">العربية الفصحى</option>
     <option value="ar-SD">السودانية</option>
-    <option value="ar-EG">المصرية</option>
-    <option value="ar-SA">الخليجية</option>
-    <option value="ar-LB">الشامية</option>
-    <option value="ar-IQ">العراقية</option>
-    <option value="ar-MA">المغربية</option>
-    <option value="ar-DZ">الجزائرية</option>
-    <option value="ar-TN">التونسية</option>
-    <option value="ar-YE">اليمنية</option>
-  </optgroup>
+    <option value="en-US">English</option>
+    <option value="fr-FR">Français</option>
+    <option value="de-DE">Deutsch</option>
+    <option value="es-ES">Español</option>
+    <option value="tr-TR">Türkçe</option>
+    <option value="ja-JP">日本語</option>
+    <option value="zh-CN">中文</option>
+  </select>
 
-  <optgroup label="اللغات العالمية">
-    <option value="en">English</option>
-    <option value="fr">Français</option>
-    <option value="de">Deutsch</option>
-    <option value="es">Español</option>
-    <option value="zh-CN">الصينية المبسطة</option>
-    <option value="zh-TW">الصينية التقليدية</option>
-    <option value="ja">اليابانية</option>
-    <option value="ko">الكورية</option>
-  </optgroup>
-</select>
+</div>
+
+<div class="lisan-language-picker">
+
+  <label>🌍 لغة المتحدث الثاني</label>
+
+  <button type="button"
+          class="lisan-language-button"
+          id="targetLanguageButton">
+    <span>🇬🇧</span>
+    <span id="targetLanguageName">English</span>
+    <span class="language-chevron">⌄</span>
+  </button>
+
+  <select id="targetLanguage" hidden>
+
+    <optgroup label="العربية واللهجات">
+      <option value="ar">العربية الفصحى</option>
+      <option value="ar-SD">السودانية</option>
+      <option value="ar-EG">المصرية</option>
+      <option value="ar-SA">الخليجية</option>
+      <option value="ar-LB">الشامية</option>
+      <option value="ar-IQ">العراقية</option>
+      <option value="ar-MA">المغربية</option>
+      <option value="ar-DZ">الجزائرية</option>
+      <option value="ar-TN">التونسية</option>
+      <option value="ar-YE">اليمنية</option>
+    </optgroup>
+
+    <optgroup label="اللغات العالمية">
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="es">Español</option>
+      <option value="zh-CN">الصينية المبسطة</option>
+      <option value="zh-TW">الصينية التقليدية</option>
+      <option value="ja">اليابانية</option>
+      <option value="ko">الكورية</option>
+    </optgroup>
+
+  </select>
+
+</div>
+
 
 
 <div class="conversation-speakers">
