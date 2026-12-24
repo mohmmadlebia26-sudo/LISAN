@@ -2022,11 +2022,11 @@ async function translateLisanLive() {
     return;
   }
 
-  if (source === target) {
-    translated.textContent = text;
-    speakLisanTranslation();
-    return;
-  }
+  if (sourceCode === targetCode) {
+  translated.textContent = text;
+  lisanProcessing = false;
+  return;
+}
 
   translated.textContent = "🌍 جارٍ ترجمة الكلام...";
 
