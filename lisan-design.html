@@ -2267,6 +2267,37 @@ lisanRestartAfterLanguageChange = false;
 // LISAN FRIEND SEARCH
 // ===============================
 
+function newLisanConversation() {
+  // إنهاء المحادثة السابقة
+  lisanSessionActive = false;
+  lisanAutoConversation = false;
+  lisanRestartAfterLanguageChange = false;
+  lisanProcessing = false;
+
+  // إلغاء أي طلب ترجمة قديم
+  lisanRequestVersion++;
+
+  // إيقاف النطق
+  window.speechSynthesis.cancel();
+
+  // إيقاف الميكروفون
+  if (lisanRecognition && lisanListening) {
+    lisanRecognition.stop();
+  }
+
+  lisanListening = false;
+
+  // مسح نتائج المحادثة السابقة
+  document.getElementById("liveResult").textContent =
+    "تحدث هنا بعد بدء المحادثة الجديدة.";
+
+  document.getElementById("translatedResult").textContent =
+    "ستظهر الترجمة هنا.";
+
+  document.getElementById("speakerStatus").textContent =
+    "اختر اللغتين لبدء محادثة جديدة.";
+}
+
 async function searchLisanUsers() {
   const input = document.getElementById("friendSearchInput");
   const results = document.getElementById("friendSearchResults");
