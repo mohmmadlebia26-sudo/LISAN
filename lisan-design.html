@@ -2046,7 +2046,13 @@ const currentSource = sourceCode;
     }
 
     const data = await response.json();
-
+if (
+  requestVersion !== lisanRequestVersion ||
+  currentSource !== document.getElementById("liveLanguage").value ||
+  targetCode !== document.getElementById("targetLanguage").value
+) {
+  return;
+}
     if (
       data.responseStatus !== 200 ||
       !data.responseData ||
