@@ -714,7 +714,37 @@ nav.tabs.bottom-nav button small {
 #translationPage button:active {
   transform: scale(0.98);
 }
-</style>
+/* LISAN - Language Select Design */
+
+#translationPage select#liveLanguage,
+#translationPage select#targetLanguage {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 42px 12px 14px;
+  border: 1px solid #d8e1f1;
+  border-radius: 15px;
+  background-color: #f4f7ff;
+  color: #172554;
+  font-size: 15px;
+  font-weight: bold;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+#translationPage select#liveLanguage {
+  border-right: 4px solid #3157d5;
+}
+
+#translationPage select#targetLanguage {
+  border-right: 4px solid #e6a12b;
+}
+
+#translationPage select:focus {
+  outline: none;
+  border-color: #3157d5;
+  box-shadow: 0 0 0 3px rgba(49,87,213,0.12);
+}</style>
 <link
   href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css"
   rel="stylesheet"
