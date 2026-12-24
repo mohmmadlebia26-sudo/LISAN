@@ -3568,7 +3568,9 @@ history.pushState(
         currentSelect.value = option.value;
         currentSelect.dispatchEvent(new Event("change"));
 
-        updateLanguageButton(selectId);
+       updateLanguageButton(selectId);
+
+renderLanguageOptions();
 
 closeLanguagePicker();
       });
