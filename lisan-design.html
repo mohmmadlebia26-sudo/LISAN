@@ -2672,6 +2672,39 @@ function initLisanMap() {
   maxZoom: 22
 });
 
+  lisanMap.once("load", function () {
+
+    function setMapColor(layerId, property, color) {
+      if (lisanMap.getLayer(layerId)) {
+        lisanMap.setPaintProperty(layerId, property, color);
+      }
+    }
+
+    // الطرق الرئيسية
+    setMapColor("road_motorway", "line-color", "#e99a3d");
+    setMapColor("road_trunk_primary", "line-color", "#efbd68");
+    setMapColor("road_secondary_tertiary", "line-color", "#f3d69a");
+
+    // حدود الدول والمناطق
+    setMapColor("boundary_2", "line-color", "#707987");
+    setMapColor("boundary_3", "line-color", "#a5adb8");
+
+    // تحسين وضوح أسماء الشوارع
+    const layers = lisanMap.getStyle().layers || [];
+
+    layers.forEach(function (layer) {
+      if (
+        layer.type === "symbol" &&
+        layer.id.startsWith("highway-name")
+      ) {
+        setMapColor(layer.id, "text-color", "#344054");
+        setMapColor(layer.id, "text-halo-color", "#ffffff");
+        setMapColor(layer.id, "text-halo-width", 1.5);
+      }
+    });
+
+  });
+
   lisanMap.addControl(
     new maplibregl.NavigationControl(),
     "top-left"
