@@ -1850,14 +1850,27 @@ function speakLisanTranslation() {
   speech.rate = 0.9;
 
   speech.onend = function () {
-    lisanProcessing = false;
+  lisanProcessing = false;
 
-    if (lisanAutoConversation) {
-      setTimeout(() => {
-        startLisanLive();
-      }, 500);
-    }
-  };
+  if (lisanAutoConversation) {
+
+    swapLisanLanguages();
+
+    lisanSpeakerMode =
+      lisanSpeakerMode === "me" ? "other" : "me";
+
+    const status = document.getElementById("speakerStatus");
+
+    status.textContent =
+      lisanSpeakerMode === "me"
+        ? "🎙️ دورك للتحدث الآن"
+        : "🎧 دور الطرف الآخر للتحدث الآن";
+
+    setTimeout(() => {
+      startLisanLive();
+    }, 700);
+  }
+};
 
   speech.onerror = function () {
     lisanProcessing = false;
