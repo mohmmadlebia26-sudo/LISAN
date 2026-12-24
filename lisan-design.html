@@ -3613,10 +3613,10 @@ closeLanguagePicker();
   search.addEventListener("input", filterLanguageOptions);
 
   modal.addEventListener("click", function (event) {
-    if (event.target === modal) {
-      modal.classList.remove("active");
-    }
-  });
+  if (event.target === modal) {
+    closeLanguagePicker();
+  }
+});
 
   document.getElementById("liveLanguage")
     .addEventListener("change", function () {
