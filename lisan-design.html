@@ -1921,6 +1921,7 @@ let lisanProcessing = false;
 let lisanRequestVersion = 0;
 let lisanRestartAfterLanguageChange = false
 let lisanSessionActive = false;
+
 function startLisanLive() {
   const SpeechRecognition =
     window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1933,7 +1934,7 @@ function startLisanLive() {
   if (lisanListening || lisanProcessing) return;
 
   lisanAutoConversation = true;
-
+lisanSessionActive = true;
   if (!lisanRecognition) {
     lisanRecognition = new SpeechRecognition();
 
