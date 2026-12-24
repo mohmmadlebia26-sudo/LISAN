@@ -744,7 +744,97 @@ nav.tabs.bottom-nav button small {
   outline: none;
   border-color: #3157d5;
   box-shadow: 0 0 0 3px rgba(49,87,213,0.12);
-}</style>
+}
+/* بطاقات المتحدثين في الترجمة المباشرة */
+.conversation-speakers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.speaker-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 15px;
+  text-align: center;
+  box-shadow: 0 3px 10px rgba(23, 37, 84, 0.06);
+}
+
+.speaker-me {
+  border-top: 4px solid #3157D5;
+}
+
+.speaker-other {
+  border-top: 4px solid #F2BD43;
+}
+
+.speaker-icon {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.speaker-card h3 {
+  color: #172554;
+  font-size: 16px;
+  margin: 8px 0;
+}
+
+.speaker-card p {
+  color: #64748b;
+  font-size: 12px;
+  margin: 6px 0 12px;
+}
+
+.speaker-text {
+  min-height: 95px;
+  padding: 12px;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  color: #172554;
+  font-size: 14px;
+  line-height: 1.8;
+  text-align: right;
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+}
+
+.speaker-card button {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 6px;
+  color: white;
+  background: #3157D5;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.speaker-other button {
+  background: #c58b12;
+}
+
+#speakerStatus {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #3157D5;
+  font-weight: bold;
+  margin: 5px 0;
+}
+
+@media (max-width: 480px) {
+  .conversation-speakers {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+
+  .speaker-card {
+    padding: 10px;
+  }
+}
+</style>
 <link
   href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css"
   rel="stylesheet"
