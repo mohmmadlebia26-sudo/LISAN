@@ -3525,6 +3525,13 @@ window.addEventListener("popstate", handleLanguageBack);
     renderLanguageOptions();
 
     modal.classList.add("active");
+languagePickerOpen = true;
+
+history.pushState(
+  { lisanLanguagePicker: true },
+  "",
+  location.href
+);
   }
 
   function renderLanguageOptions() {
