@@ -1829,7 +1829,10 @@ async function loadPosts() {
       commentButton.disabled = false;
 
       if (error) {
-        alert("تعذر إرسال التعليق: " + error.message);
+        showLisanMessage(
+  "تعذر إرسال التعليق: " + error.message,
+  "خطأ في إرسال التعليق"
+);
         return;
       }
 
