@@ -2121,9 +2121,11 @@ setTimeout(function () {
   ) {
     lisanRestartAfterLanguageChange = false;
 
-    setTimeout(function () {
-      startLisanLive();
-    }, 500);
+  setTimeout(function () {
+  if (lisanAutoConversation && lisanSessionActive) {
+    startLisanLive();
+  }
+}, 500);
   }
 };
   }
