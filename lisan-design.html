@@ -2123,6 +2123,7 @@ setTimeout(function () {
   const selectedLanguage = document.getElementById("liveLanguage").value;
 
 if (selectedLanguage === "auto") {
+  lisanAutoConversation = false;
   alert("الكشف التلقائي غير متاح بعد. اختر لغة المتحدث مؤقتاً.");
   return;
 }
