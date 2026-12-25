@@ -2211,7 +2211,7 @@ if (
 
 
 function speakLisanTranslation() {
-  const text = document.getElementById("translatedResult").textContent.trim();
+  const text = getLisanSpeakerTextElements().translated.textContent.trim();
   const language = document.getElementById("targetLanguage").value;
 
   if (!text || text === "ستظهر الترجمة هنا...") {
