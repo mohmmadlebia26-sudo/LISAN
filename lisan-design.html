@@ -2091,7 +2091,10 @@ lisanSessionActive = true;
   "تم التقاط الكلام، جارٍ إرسال الترجمة...";
 
   lisanRecognition.stop();
+
+setTimeout(function () {
   translateLisanLive();
+}, 300);
 }
     };
 
