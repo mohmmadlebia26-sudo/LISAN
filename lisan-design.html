@@ -2184,11 +2184,11 @@ const currentSpeaker = lisanSpeakerMode;
       throw new Error("خطأ في الاتصال بخدمة الترجمة: " + response.status);
     }
 
-    const data = await response.json();
-if (
+    if (
   requestVersion !== lisanRequestVersion ||
   currentSource !== document.getElementById("liveLanguage").value ||
-  targetCode !== document.getElementById("targetLanguage").value
+  currentTarget !== document.getElementById("targetLanguage").value ||
+  currentSpeaker !== lisanSpeakerMode
 ) {
   return;
 }
