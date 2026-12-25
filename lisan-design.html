@@ -1,4 +1,4 @@
-
+ده
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -2254,7 +2254,7 @@ function speakLisanTranslation() {
   speech.onend = function () {
   lisanProcessing = false;
 
-  if (lisanAutoConversation) {
+  if (lisanAutoConversation && lisanSessionActive) {
 
     swapLisanLanguages();
 
