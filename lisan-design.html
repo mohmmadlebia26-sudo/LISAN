@@ -2268,9 +2268,11 @@ function speakLisanTranslation() {
         ? "🎙️ دورك للتحدث الآن"
         : "🎧 دور الطرف الآخر للتحدث الآن";
 
-    setTimeout(() => {
-      startLisanLive();
-    }, 700);
+   setTimeout(() => {
+  if (lisanAutoConversation && lisanSessionActive) {
+    startLisanLive();
+  }
+}, 700); 
   }
 };
 
