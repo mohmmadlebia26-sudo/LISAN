@@ -2442,7 +2442,8 @@ lisanRequestVersion++;
 
 speakerTextElements.original.textContent =
   "تم إيقاف الاستماع.";
-
+document.getElementById("speakerStatus").textContent =
+  "تم إيقاف المحادثة الصوتية.";
   window.speechSynthesis.cancel();
 }
 // ===============================
