@@ -3852,9 +3852,15 @@ history.pushState(
 
     button.addEventListener("click", function () {
 if (lisanSessionActive) {
-  alert("لإنشاء إعدادات لغات جديدة، أنهِ المحادثة الحالية واضغط محادثة جديدة.");
   closeLanguagePicker();
+
+  showLisanMessage(
+    "لإنشاء إعدادات لغات جديدة، أنهِ المحادثة الحالية واضغط محادثة جديدة.",
+    "تنبيه بشأن تغيير اللغة"
+  );
+
   return;
+}
 }
       currentSelect.value = option.value;
 
