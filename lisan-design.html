@@ -2377,11 +2377,13 @@ function selectLisanSpeaker(speaker) {
     status.textContent = "🎧 الطرف الآخر يتحدث الآن";
   }
 
-  document.getElementById("liveResult").textContent =
-    "🎙️ جارٍ تشغيل الميكروفون...";
+  const speakerTextElements = getLisanSpeakerTextElements();
 
-  document.getElementById("translatedResult").textContent =
-    "ستظهر الترجمة هنا.";
+speakerTextElements.original.textContent =
+  "🎙️ جارٍ تشغيل الميكروفون...";
+
+speakerTextElements.translated.textContent =
+  "ستظهر الترجمة هنا.";
 
   // بدء الاستماع تلقائياً
   setTimeout(function () {
