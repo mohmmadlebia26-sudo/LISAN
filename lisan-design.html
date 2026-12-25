@@ -2154,6 +2154,8 @@ async function translateLisanLive() {
   : targetCode;
 const requestVersion = ++lisanRequestVersion;
 const currentSource = sourceCode;
+const currentTarget = targetCode;
+const currentSpeaker = lisanSpeakerMode;
   if (!text || text === "سيظهر كلامك هنا...") {
     translated.textContent = "تحدث أولاً حتى نترجم كلامك.";
     lisanProcessing = false;
