@@ -2052,7 +2052,10 @@ function startLisanLive() {
     window.SpeechRecognition || window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
-    alert("المتصفح لا يدعم التعرف على الكلام. استخدم Chrome.");
+    showLisanMessage(
+  "المتصفح لا يدعم التعرف على الكلام. استخدم Chrome.",
+  "تنبيه التوافق"
+);
     return;
   }
 
