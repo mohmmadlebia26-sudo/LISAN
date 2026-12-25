@@ -2326,7 +2326,22 @@ function swapLisanLanguages() {
 
 
 let lisanSpeakerMode = "me";
+function getLisanSpeakerTextElements() {
+  const originalId =
+    lisanSpeakerMode === "me"
+      ? "speakerOneOriginal"
+      : "speakerTwoOriginal";
 
+  const translationId =
+    lisanSpeakerMode === "me"
+      ? "speakerTwoTranslation"
+      : "speakerOneTranslation";
+
+  return {
+    original: document.getElementById(originalId),
+    translated: document.getElementById(translationId)
+  };
+}
 function selectLisanSpeaker(speaker) {
   if (speaker !== "me" && speaker !== "other") return;
 
