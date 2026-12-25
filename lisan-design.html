@@ -2397,7 +2397,7 @@ function stopLisanLive() {
   lisanAutoConversation = false;
 lisanRestartAfterLanguageChange = false;
   lisanProcessing = false;
-
+lisanRequestVersion++;
   if (lisanRecognition && lisanListening) {
     lisanRecognition.stop();
   }
