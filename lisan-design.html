@@ -2133,8 +2133,9 @@ lisanRecognition.lang = selectedLanguage;
 }
 
 async function translateLisanLive() {
-  const original = document.getElementById("liveResult");
-  const translated = document.getElementById("translatedResult");
+    const speakerTextElements = getLisanSpeakerTextElements();
+  const original = speakerTextElements.original;
+  const translated = speakerTextElements.translated;
 
   const text = original.textContent.trim();
 
