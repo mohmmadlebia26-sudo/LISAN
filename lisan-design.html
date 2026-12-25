@@ -2094,8 +2094,8 @@ lisanSessionActive = true;
 
     lisanRecognition.onerror = function (event) {
       lisanListening = false;
-      document.getElementById("liveResult").textContent =
-        "تعذّر التعرف على الكلام: " + event.error;
+     getLisanSpeakerTextElements().original.textContent =
+  "تعذّر التعرف على الكلام: " + event.error;
     };
 
    lisanRecognition.onend = function () {
