@@ -2150,7 +2150,7 @@ lisanRecognition.lang = selectedLanguage;
 }
 
 async function translateLisanLive() {
-    const speakerTextElements = getLisanSpeakerTextElements();
+  const speakerTextElements = getLisanSpeakerTextElements();
   const original = speakerTextElements.original;
   const translated = speakerTextElements.translated;
 
@@ -2164,23 +2164,30 @@ async function translateLisanLive() {
     : sourceCode.split("-")[0];
 
   const target = targetCode.startsWith("ar-")
-  ? "ar"
-  : targetCode;
-const requestVersion = ++lisanRequestVersion;
-const currentSource = sourceCode;
-const currentTarget = targetCode;
-const currentSpeaker = lisanSpeakerMode;
-  if (!text || text === "سيظهر كلامك هنا...") {
+    ? "ar"
+    : targetCode;
+
+  const requestVersion = ++lisanRequestVersion;
+  const currentSource = sourceCode;
+  const currentTarget = targetCode;
+  const currentSpeaker = lisanSpeakerMode;
+
+  if (
+    !text ||
+    text === "سيظهر الكلام هنا..." ||
+    text === "سيظهر الكلام الأصلي هنا..."
+  ) {
     translated.textContent = "تحدث أولاً حتى نترجم كلامك.";
     lisanProcessing = false;
     return;
   }
 
   if (sourceCode === targetCode) {
-  translated.textContent = text;
-  lisanProcessing = false;
-  return;
-}
+    translated.textContent = text;
+    lisanProcessing = false;
+    speakLisanTranslation();
+    return;
+  }
 
   translated.textContent = "🌍 جارٍ ترجمة الكلام...";
 
@@ -2195,38 +2202,53 @@ const currentSpeaker = lisanSpeakerMode;
     );
 
     if (!response.ok) {
-      throw new Error("خطأ في الاتصال بخدمة الترجمة: " + response.status);
+      throw new Error(
+        "خطأ في الاتصال بخدمة الترجمة: " + response.status
+      );
+    }
+
+    const data = await response.json();
+
+    if (requestVersion !== lisanRequestVersion) {
+      return;
     }
 
     if (
-  requestVersion !== lisanRequestVersion ||
-  currentSource !== document.getElementById("liveLanguage").value ||
-  currentTarget !== document.getElementById("targetLanguage").value ||
-  currentSpeaker !== lisanSpeakerMode
-) {
-  return;
-}
+      currentSource !== document.getElementById("liveLanguage").value ||
+      currentTarget !== document.getElementById("targetLanguage").value ||
+      currentSpeaker !== lisanSpeakerMode
+    ) {
+      lisanProcessing = false;
+      return;
+    }
+
     if (
       data.responseStatus !== 200 ||
       !data.responseData ||
       !data.responseData.translatedText
     ) {
-      throw new Error(data.responseDetails || "لم تصل ترجمة صالحة.");
+      throw new Error(
+        data.responseDetails || "لم تصل ترجمة صالحة."
+      );
     }
 
     translated.textContent = data.responseData.translatedText;
 
     speakLisanTranslation();
 
- } catch (error) {
-    translated.textContent =
-      "خطأ الترجمة: " + error.message;
+  } catch (error) {
+    if (requestVersion !== lisanRequestVersion) {
+      return;
+    }
+
+    translated.textContent = "خطأ الترجمة: " + error.message;
 
     console.error("LISAN Translation Error:", error);
 
     lisanProcessing = false;
   }
 }
+
 
 
 function speakLisanTranslation() {
