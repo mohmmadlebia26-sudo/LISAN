@@ -2098,11 +2098,14 @@ setTimeout(function () {
 }
     };
 
-    lisanRecognition.onerror = function (event) {
-      lisanListening = false;
-     getLisanSpeakerTextElements().original.textContent =
-  "تعذّر التعرف على الكلام: " + event.error;
-    };
+   lisanRecognition.onerror = function (event) {
+  lisanListening = false;
+  lisanAutoConversation = false;
+  lisanProcessing = false;
+
+  getLisanSpeakerTextElements().original.textContent =
+    "تعذّر التعرف على الكلام: " + event.error;
+};
 
    lisanRecognition.onend = function () {
   lisanListening = false;
