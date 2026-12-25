@@ -2084,8 +2084,8 @@ lisanSessionActive = true;
       if (lastResult && lastResult.isFinal && finalText.trim()) {
   lisanProcessing = true;
 
-  document.getElementById("translatedResult").textContent =
-    "تم التقاط الكلام، جارٍ إرسال الترجمة...";
+  getLisanSpeakerTextElements().translated.textContent =
+  "تم التقاط الكلام، جارٍ إرسال الترجمة...";
 
   lisanRecognition.stop();
   translateLisanLive();
