@@ -2255,8 +2255,11 @@ function speakLisanTranslation() {
   const text = getLisanSpeakerTextElements().translated.textContent.trim();
   const language = document.getElementById("targetLanguage").value;
 
-  if (!text || text === "ستظهر الترجمة هنا...") {
-    alert("ترجم الكلام أولاً.");
+  if (
+    !text ||
+    text === "ستظهر الترجمة هنا..." ||
+    text === "جارٍ ترجمة الكلام..."
+  ) {
     lisanProcessing = false;
     return;
   }
@@ -2274,29 +2277,28 @@ function speakLisanTranslation() {
   speech.rate = 0.9;
 
   speech.onend = function () {
-  lisanProcessing = false;
+    lisanProcessing = false;
 
-  if (lisanAutoConversation && lisanSessionActive) {
+    if (lisanAutoConversation && lisanSessionActive) {
+      swapLisanLanguages();
 
-    swapLisanLanguages();
+      lisanSpeakerMode =
+        lisanSpeakerMode === "me" ? "other" : "me";
 
-    lisanSpeakerMode =
-      lisanSpeakerMode === "me" ? "other" : "me";
+      const status = document.getElementById("speakerStatus");
 
-    const status = document.getElementById("speakerStatus");
+      status.textContent =
+        lisanSpeakerMode === "me"
+          ? "🎙️ دورك للتحدث الآن"
+          : "🎧 دور الطرف الآخر للتحدث الآن";
 
-    status.textContent =
-      lisanSpeakerMode === "me"
-        ? "🎙️ دورك للتحدث الآن"
-        : "🎧 دور الطرف الآخر للتحدث الآن";
-
-   setTimeout(() => {
-  if (lisanAutoConversation && lisanSessionActive) {
-    startLisanLive();
-  }
-}, 700); 
-  }
-};
+      setTimeout(function () {
+        if (lisanAutoConversation && lisanSessionActive) {
+          startLisanLive();
+        }
+      }, 700);
+    }
+  };
 
   speech.onerror = function () {
     lisanProcessing = false;
