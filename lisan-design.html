@@ -2425,11 +2425,17 @@ function newLisanConversation() {
   lisanListening = false;
 
   // مسح نتائج المحادثة السابقة
-  document.getElementById("liveResult").textContent =
-    "تحدث هنا بعد بدء المحادثة الجديدة.";
+  document.getElementById("speakerOneOriginal").textContent =
+  "سيظهر الكلام الأصلي هنا...";
 
-  document.getElementById("translatedResult").textContent =
-    "ستظهر الترجمة هنا.";
+document.getElementById("speakerOneTranslation").textContent =
+  "ستظهر الترجمة هنا...";
+
+document.getElementById("speakerTwoOriginal").textContent =
+  "سيظهر الكلام الأصلي هنا...";
+
+document.getElementById("speakerTwoTranslation").textContent =
+  "ستظهر الترجمة هنا...";
 
   document.getElementById("speakerStatus").textContent =
     "اختر اللغتين لبدء محادثة جديدة.";
