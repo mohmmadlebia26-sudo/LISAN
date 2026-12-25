@@ -1,4 +1,4 @@
-ده
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -2038,7 +2038,8 @@ let lisanAutoConversation = false;
 let lisanProcessing = false;
 let lisanRequestVersion = 0;
 let lisanRestartAfterLanguageChange = false
-let lisanSessionActive = false;
+let lisanSessionActive = false
+
 
 function startLisanLive() {
   const SpeechRecognition =
@@ -2051,8 +2052,16 @@ function startLisanLive() {
 
   if (lisanListening || lisanProcessing) return;
 
-  lisanAutoConversation = true;
-lisanSessionActive = true;
+  const selectedLanguage =
+    document.getElementById("liveLanguage").value;
+
+  if (selectedLanguage === "auto") {
+    lisanAutoConversation = false;
+    lisanSessionActive = false;
+    alert("الكشف التلقائي غير متاح بعد. اختر لغة المتحدث مؤقتاً.");
+    return;
+  }
+
   if (!lisanRecognition) {
     lisanRecognition = new SpeechRecognition();
 
@@ -2061,8 +2070,9 @@ lisanSessionActive = true;
 
     lisanRecognition.onstart = function () {
       lisanListening = true;
+
       getLisanSpeakerTextElements().original.textContent =
-  "🎙️ يستمع إليك الآن...";
+        "🎙️ يستمع إليك الآن...";
     };
 
     lisanRecognition.onresult = function (event) {
@@ -2080,74 +2090,79 @@ lisanSessionActive = true;
       }
 
       getLisanSpeakerTextElements().original.textContent =
-  finalText + interimText;
+        finalText + interimText;
 
-      const lastResult = event.results[event.results.length - 1];
+      const lastResult =
+        event.results[event.results.length - 1];
 
       if (lastResult && lastResult.isFinal && finalText.trim()) {
-  lisanProcessing = true;
+        lisanProcessing = true;
 
-  getLisanSpeakerTextElements().translated.textContent =
-  "تم التقاط الكلام، جارٍ إرسال الترجمة...";
+        getLisanSpeakerTextElements().translated.textContent =
+          "تم التقاط الكلام، جارٍ إرسال الترجمة...";
 
-  lisanRecognition.stop();
+        lisanRecognition.stop();
 
-setTimeout(function () {
-  if (!lisanAutoConversation || !lisanSessionActive) {
-    lisanProcessing = false;
-    return;
-  }
+        setTimeout(function () {
+          if (!lisanAutoConversation || !lisanSessionActive) {
+            lisanProcessing = false;
+            return;
+          }
 
-  translateLisanLive();
-}, 300);
-}
+          translateLisanLive();
+        }, 300);
+      }
     };
 
-   lisanRecognition.onerror = function (event) {
-  lisanListening = false;
-  lisanAutoConversation = false;
-  lisanProcessing = false;
+    lisanRecognition.onerror = function (event) {
+      lisanListening = false;
+      lisanAutoConversation = false;
+      lisanSessionActive = false;
+      lisanProcessing = false;
+      lisanRestartAfterLanguageChange = false;
 
-  getLisanSpeakerTextElements().original.textContent =
-    "تعذّر التعرف على الكلام: " + event.error;
-};
+      getLisanSpeakerTextElements().original.textContent =
+        "تعذّر التعرف على الكلام: " + event.error;
+    };
 
-   lisanRecognition.onend = function () {
-  lisanListening = false;
+    lisanRecognition.onend = function () {
+      lisanListening = false;
 
-  if (
-    lisanRestartAfterLanguageChange &&
-    lisanAutoConversation
-  ) {
-    lisanRestartAfterLanguageChange = false;
+      if (
+        lisanRestartAfterLanguageChange &&
+        lisanAutoConversation &&
+        lisanSessionActive
+      ) {
+        lisanRestartAfterLanguageChange = false;
 
-  setTimeout(function () {
-  if (lisanAutoConversation && lisanSessionActive) {
-    startLisanLive();
+        setTimeout(function () {
+          if (lisanAutoConversation && lisanSessionActive) {
+            startLisanLive();
+          }
+        }, 500);
+      }
+    };
   }
-}, 500);
-  }
-};
-  }
 
-  const selectedLanguage = document.getElementById("liveLanguage").value;
+  lisanRecognition.lang = selectedLanguage;
 
-if (selectedLanguage === "auto") {
-  lisanAutoConversation = false;
-  alert("الكشف التلقائي غير متاح بعد. اختر لغة المتحدث مؤقتاً.");
-  return;
-}
-
-lisanRecognition.lang = selectedLanguage;
+  lisanAutoConversation = true;
+  lisanSessionActive = true;
 
   try {
     lisanRecognition.start();
   } catch (error) {
     lisanListening = false;
-   getLisanSpeakerTextElements().original.textContent =
-  "تعذّر بدء الاستماع. حاول مرة أخرى.";
+    lisanAutoConversation = false;
+    lisanSessionActive = false;
+
+    getLisanSpeakerTextElements().original.textContent =
+      "تعذّر بدء الاستماع. حاول مرة أخرى.";
+
+    console.error("LISAN Speech Error:", error);
   }
 }
+
 
 async function translateLisanLive() {
   const speakerTextElements = getLisanSpeakerTextElements();
