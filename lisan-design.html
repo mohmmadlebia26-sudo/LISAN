@@ -2093,6 +2093,11 @@ lisanSessionActive = true;
   lisanRecognition.stop();
 
 setTimeout(function () {
+  if (!lisanAutoConversation || !lisanSessionActive) {
+    lisanProcessing = false;
+    return;
+  }
+
   translateLisanLive();
 }, 300);
 }
