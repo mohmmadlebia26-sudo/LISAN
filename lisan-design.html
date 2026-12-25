@@ -2129,8 +2129,8 @@ lisanRecognition.lang = selectedLanguage;
     lisanRecognition.start();
   } catch (error) {
     lisanListening = false;
-    document.getElementById("liveResult").textContent =
-      "تعذّر بدء الاستماع. حاول مرة أخرى.";
+   getLisanSpeakerTextElements().original.textContent =
+  "تعذّر بدء الاستماع. حاول مرة أخرى.";
   }
 }
 
